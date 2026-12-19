@@ -127,3 +127,15 @@ a.tab { text-decoration: none; }
 .lecture .name { overflow-wrap: break-word; }
 html, body { overscroll-behavior-x: none; }
 
+
+.progress { height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; margin-top: 12px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width .6s ease; }
+.deadline-name { font-size: 16px; font-weight: 600; margin: 6px 0 2px; }
+.timeline { border-inline-start: 2px solid var(--line, #23252B); padding-inline-start: 18px; display: grid; gap: 16px; margin-top: 6px; }
+.tl-item { position: relative; }
+.tl-dot { position: absolute; inset-inline-start: -24px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #3A3D45; }
+.tl-deadline .tl-dot, .tl-now .tl-dot { background: var(--accent); }
+.tl-now .tl-time { color: var(--accent); font-weight: 700; }
+.tl-time { font-size: 12px; color: var(--muted, #8A8578); }
+.tl-title { font-weight: 600; margin-top: 1px; }
+.tl-past { opacity: .45; }

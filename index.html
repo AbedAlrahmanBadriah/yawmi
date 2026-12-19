@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body data-root="">
 <header class="app-header">
@@ -25,18 +25,19 @@
 
 <div class="widgets">
   <section class="widget w-wide w-accent" id="w-next"></section>
-  <section class="widget w-wide"><h2 class="widget-title">DEADLINES · تسليمات وامتحانات</h2><div id="today-deadlines" class="stack"></div></section>
-  <section class="widget" id="w-tasks-count"></section>
+  <section class="widget" id="w-deadline"></section>
   <section class="widget" id="w-study"></section>
-  <section class="widget w-wide"><h2 class="widget-title">محاضرات اليوم</h2><div id="today-lectures" class="stack"></div></section>
-  <section class="widget w-wide"><h2 class="widget-title">مهام مستحقة</h2><div id="today-tasks" class="stack"></div></section>
+  <section class="widget w-wide"><h2 class="widget-title">TIMELINE · خط اليوم</h2><div id="today-timeline" class="timeline"></div></section>
+  <section class="widget" id="w-tasks-count"></section>
   <section class="widget"><h2 class="widget-title">أهداف الدراسة</h2><div id="today-goals" class="stack"></div></section>
-  <section class="widget"><h2 class="widget-title">آخر نوت</h2><div id="today-note"></div></section>
+  <section class="widget w-wide"><h2 class="widget-title">مهام مستحقة</h2><div id="today-tasks" class="stack"></div></section>
+  <section class="widget w-wide"><h2 class="widget-title">DEADLINES · تسليمات وامتحانات قادمة</h2><div id="today-deadlines" class="stack"></div></section>
+  <section class="widget w-wide"><h2 class="widget-title">آخر نوت</h2><div id="today-note"></div></section>
 </div>
 
 </main>
 <nav class="tab-bar" aria-label="التنقّل"><a class="tab is-active" href="index.html">Today</a><a class="tab" href="pages/schedule.html">Schedule</a><a class="tab" href="pages/tasks.html">Tasks</a><a class="tab" href="pages/study.html">Study</a><a class="tab" href="pages/notes.html">Notes</a></nav>
-<script src="js/store.js?v=9"></script>
-<script src="js/today.js?v=9"></script>
+<script src="js/store.js?v=10"></script>
+<script src="js/today.js?v=10"></script>
 </body>
 </html>
