@@ -127,16 +127,3 @@ a.tab { text-decoration: none; }
 .lecture .name { overflow-wrap: break-word; }
 html, body { overscroll-behavior-x: none; }
 
-/* iOS ignores manifest orientation: rotate the app back in landscape */
-@media (orientation: landscape) and (max-height: 500px) {
-  body {
-    transform: rotate(-90deg);
-    transform-origin: left top;
-    width: 100vh;
-    height: 100vw;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    overflow-x: hidden;
-  }
-}

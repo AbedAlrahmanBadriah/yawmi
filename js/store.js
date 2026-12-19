@@ -79,6 +79,28 @@ var Yawmi = (function () {
       });
     }
   }
+  var PAGES = ['index.html', 'pages/schedule.html', 'pages/tasks.html', 'pages/study.html', 'pages/notes.html'];
+  var touchX = null, touchY = null;
+  document.addEventListener('touchstart', function (e) {
+    if (e.target.closest('input, textarea, select')) { touchX = null; return; }
+    touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    touchX = null;
+    if (Math.abs(dx) < 55 || Math.abs(dy) > 90) return;
+    var root = document.body.dataset.root;
+    var here = location.pathname;
+    var idx = PAGES.findIndex(function (pg) {
+      return here.endsWith('/' + pg) || (pg === 'index.html' && /\/$/.test(here));
+    });
+    if (idx < 0) return;
+    var next = dx < 0 ? idx + 1 : idx - 1;
+    if (next < 0 || next >= PAGES.length) return;
+    location.href = root + PAGES[next];
+  }, { passive: true });
   return { state: state, save: save, uid: uid, esc: esc, DAYS: DAYS,
     todayStr: todayStr, lecturesOn: lecturesOn, lectureCard: lectureCard,
     taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced, deadlines: deadlines, loadDeadlines: loadDeadlines };
