@@ -1,8 +1,8 @@
-var CACHE = 'yawmi-v4';
+var CACHE = 'yawmi-v5';
 var ASSETS = ['./', 'index.html', 'pages/schedule.html', 'pages/tasks.html',
   'pages/study.html', 'pages/notes.html', 'styles.css?v=2',
   'js/store.js', 'js/today.js', 'js/schedule.js', 'js/tasks.js', 'js/study.js', 'js/notes.js',
-  'data/lectures.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+  'data/lectures.json', 'data/deadlines.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
     .then(function () { return self.skipWaiting(); }));
@@ -17,9 +17,16 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      if (res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      }
       return res;
-    }).catch(function () { return caches.match(e.request); })
+    }).catch(function () {
+      /* ignoreSearch: lectures.json is fetched with a ?v=<timestamp>
+         cache-buster, so an exact match would miss offline and the
+         schedule would come up empty. */
+      return caches.match(e.request, { ignoreSearch: true });
+    })
   );
 });

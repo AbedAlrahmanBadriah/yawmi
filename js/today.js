@@ -31,10 +31,30 @@ function render() {
   document.getElementById('today-goals').innerHTML = goals.length
     ? goals.slice(0, 3).map(function (g) { return Yawmi.taskCard(g, 'goals'); }).join('')
     : '<div class="empty">لا أهداف مفتوحة.</div>';
+  var upcoming = Yawmi.deadlines().filter(function (d) {
+    return new Date(d.due) >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }).slice(0, 4);
+  document.getElementById('today-deadlines').innerHTML = upcoming.length
+    ? upcoming.map(function (d) {
+        var due = new Date(d.due);
+        var days = Math.round((new Date(due.getFullYear(), due.getMonth(), due.getDate()) -
+          new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+        var when = days === 0 ? 'اليوم' : days === 1 ? 'بكرة' : 'بعد ' + days + ' أيام';
+        var urgent = days <= 1;
+        return '<div class="card lecture">' +
+          '<div><div class="name" dir="auto">' + Yawmi.esc(d.title) + '</div>' +
+          '<div class="meta">' + (d.kind === 'exam' ? 'امتحان' : 'تسليم') +
+          (d.place ? ' · ' + Yawmi.esc(d.place) : '') + '</div></div>' +
+          '<div style="text-align:end"><div class="mono">' +
+          Yawmi.esc(d.due.slice(5, 10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</div>' +
+          '<div class="meta"' + (urgent ? ' style="color:var(--accent);font-weight:700"' : '') + '>' +
+          when + '</div></div></div>';
+      }).join('')
+    : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>';
   var note = S.notes[S.notes.length - 1];
   document.getElementById('today-note').innerHTML = note
     ? '<div class="note-title" dir="auto">' + Yawmi.esc(note.title || 'بدون عنوان') + '</div>' +
       '<div class="meta note-body">' + Yawmi.esc(note.body.slice(0, 90)) + '</div>'
     : '<div class="empty">لا نوتس بعد.</div>';
 }
-Yawmi.bindActions(render); render(); Yawmi.loadSynced(render); Yawmi.registerSW();
+Yawmi.bindActions(render); render(); Yawmi.loadSynced(render); Yawmi.loadDeadlines(render); Yawmi.registerSW();

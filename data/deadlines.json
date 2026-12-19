@@ -1,0 +1,42 @@
+{
+ "updated": "2026-12-20",
+ "source": "Google Calendar",
+ "deadlines": [
+  {
+   "title": "הגשת תרגיל 4 - עורך שלבים",
+   "due": "2026-12-20T12:00",
+   "kind": "submission",
+   "place": ""
+  },
+  {
+   "title": "תיבת הגשה לתרגיל #4",
+   "due": "2026-12-25T23:59",
+   "kind": "submission",
+   "place": ""
+  },
+  {
+   "title": "תיבת הגשה לתרגיל #5",
+   "due": "2027-01-01T23:59",
+   "kind": "submission",
+   "place": ""
+  },
+  {
+   "title": "תיבת הגשה לתרגיל #6",
+   "due": "2027-01-08T23:59",
+   "kind": "submission",
+   "place": ""
+  },
+  {
+   "title": "תיבת הגשה לתרגיל #7",
+   "due": "2027-01-15T23:59",
+   "kind": "submission",
+   "place": ""
+  },
+  {
+   "title": "תיבת הגשה לתרגיל #8",
+   "due": "2027-01-22T23:59",
+   "kind": "submission",
+   "place": ""
+  }
+ ]
+}

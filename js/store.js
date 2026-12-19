@@ -63,6 +63,15 @@ var Yawmi = (function () {
       save(); render();
     });
   }
+  var syncedDeadlines = [];
+  function deadlines() { return syncedDeadlines; }
+  function loadDeadlines(render) {
+    fetch(document.body.dataset.root + 'data/deadlines.json?v=' + Date.now())
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.deadlines) { syncedDeadlines = d.deadlines; render(); }
+      }).catch(function () {});
+  }
   function registerSW() {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
@@ -72,5 +81,5 @@ var Yawmi = (function () {
   }
   return { state: state, save: save, uid: uid, esc: esc, DAYS: DAYS,
     todayStr: todayStr, lecturesOn: lecturesOn, lectureCard: lectureCard,
-    taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced };
+    taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced, deadlines: deadlines, loadDeadlines: loadDeadlines };
 })();
