@@ -22,7 +22,7 @@ var Yawmi = (function () {
   }
   /* Lectures synced from Google Calendar by Muse into data/lectures.json */
   function loadSynced(render) {
-    fetch(document.body.dataset.root + 'data/lectures.json?v=' + Date.now())
+    fetch(document.body.dataset.root + 'data/lectures.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (d && d.lectures) { syncedLectures = d.lectures; render(); }
@@ -66,7 +66,7 @@ var Yawmi = (function () {
   var syncedDeadlines = [];
   function deadlines() { return syncedDeadlines; }
   function loadDeadlines(render) {
-    fetch(document.body.dataset.root + 'data/deadlines.json?v=' + Date.now())
+    fetch(document.body.dataset.root + 'data/deadlines.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (d && d.deadlines) { syncedDeadlines = d.deadlines; render(); }
@@ -97,7 +97,7 @@ var Yawmi = (function () {
       return here.endsWith('/' + pg) || (pg === 'index.html' && /\/$/.test(here));
     });
     if (idx < 0) return;
-    var next = dx < 0 ? idx + 1 : idx - 1;
+    var next = dx > 0 ? idx + 1 : idx - 1;
     if (next < 0 || next >= PAGES.length) return;
     location.href = root + PAGES[next];
   }, { passive: true });

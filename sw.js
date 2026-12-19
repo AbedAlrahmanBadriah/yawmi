@@ -1,7 +1,7 @@
-var CACHE = 'yawmi-v9';
+var CACHE = 'yawmi-v10';
 var ASSETS = ['./', 'index.html', 'pages/schedule.html', 'pages/tasks.html',
-  'pages/study.html', 'pages/notes.html', 'styles.css?v=8',
-  'js/store.js?v=8', 'js/today.js?v=8', 'js/schedule.js?v=8', 'js/tasks.js?v=8', 'js/study.js?v=8', 'js/notes.js?v=8',
+  'pages/study.html', 'pages/notes.html', 'styles.css?v=9',
+  'js/store.js?v=9', 'js/today.js?v=9', 'js/schedule.js?v=9', 'js/tasks.js?v=9', 'js/study.js?v=9', 'js/notes.js?v=9',
   'data/lectures.json', 'data/deadlines.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
@@ -14,19 +14,23 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request).then(function (res) {
-      if (res.ok) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+  var url = new URL(e.request.url);
+  if (url.pathname.indexOf('/data/') !== -1) {
+    e.respondWith(fetch(e.request).then(function (res) {
+      var clone = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, clone); });
+      return res;
+    }).catch(function () { return caches.match(e.request); }));
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+    var network = fetch(e.request).then(function (res) {
+      if (res.ok && url.origin === location.origin) {
+        var clone = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(e.request, clone); });
       }
       return res;
-    }).catch(function () {
-      /* ignoreSearch: lectures.json is fetched with a ?v=<timestamp>
-         cache-buster, so an exact match would miss offline and the
-         schedule would come up empty. */
-      return caches.match(e.request, { ignoreSearch: true });
-    })
-  );
+    }).catch(function () { return hit; });
+    return hit || network;
+  }));
 });
