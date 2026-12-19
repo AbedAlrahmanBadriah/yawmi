@@ -41,3 +41,56 @@ document.getElementById('timer-reset').addEventListener('click', function () {
   document.getElementById('timer-toggle').textContent = 'ابدأ';
 });
 Yawmi.bindActions(render); render(); drawTimer(); Yawmi.registerSW();
+
+var NET_PLAN = [
+  { phase: 'الأسابيع 1–2 · الأساس', items: [
+    'حساب Skills for All + تنزيل Packet Tracer',
+    'Jeremy Days 1–12: أجهزة الشبكة، OSI/TCP-IP، Ethernet، IPv4',
+    'Subnetting كل يوم 15 دقيقة',
+    'لاب: PC + Switch + Router وخلي الـping يشتغل',
+    'Wireshark: التقط ping وDNS وHTTP واقرأهم'] },
+  { phase: 'الأسابيع 3–5 · Switching', items: [
+    'Jeremy: VLANs، Trunking، STP، EtherChannel',
+    'لاب أسبوعي: شبكة مكتب بـ3 VLANs + Router-on-a-stick',
+    'Linux: ip, ss, dig, traceroute, tcpdump'] },
+  { phase: 'الأسابيع 6–8 · Routing والخدمات', items: [
+    'Jeremy: Static routing، OSPF، DHCP، DNS، NAT، ACLs',
+    'لاب: شبكتين بـOSPF + NAT + ACL',
+    'مشروع: أداة ping/port scanner بـC أو Python'] },
+  { phase: 'الأسابيع 9–10 · أمان ولاسلكي وIPv6', items: [
+    'Jeremy: أمان الشبكات، Wireless، IPv6',
+    'Wireshark أعمق: TCP handshake وTLS وDNS',
+    'ابدأ Python for Network Engineers (Kirk Byers)'] },
+  { phase: 'الأسابيع 11–12 · أتمتة ومشروع ختامي', items: [
+    'Cisco DevNet Sandbox: لابات أتمتة',
+    'Mega Lab تبع Jeremy: شبكة كاملة من الصفر',
+    'وثّق المشروع على GitHub والبورتفوليو'] }
+];
+function renderNet() {
+  var done = Yawmi.state.netDone || [];
+  var total = 0, finished = 0, html = '';
+  NET_PLAN.forEach(function (ph, pi) {
+    html += '<div class="net-phase">' + Yawmi.esc(ph.phase) + '</div>';
+    ph.items.forEach(function (item, ii) {
+      var id = pi + '-' + ii; total++;
+      var isDone = done.indexOf(id) !== -1; if (isDone) finished++;
+      html += '<div class="card task' + (isDone ? ' done' : '') + '">' +
+        '<button class="check" data-net="' + id + '" aria-label="إنجاز">' + (isDone ? '✓' : '') + '</button>' +
+        '<span class="title" dir="auto">' + Yawmi.esc(item) + '</span></div>';
+    });
+  });
+  document.getElementById('net-plan').innerHTML = html;
+  var pct = total ? Math.round(finished / total * 100) : 0;
+  document.getElementById('net-progress').textContent =
+    'أنجزت ' + finished + ' من ' + total + ' خطوات · ' + pct + '% — كل مفهوم = لاب بإيدك';
+  document.getElementById('net-bar').style.width = pct + '%';
+}
+document.getElementById('net-plan').addEventListener('click', function (e) {
+  var el = e.target.closest('[data-net]'); if (!el) return;
+  var id = el.getAttribute('data-net');
+  Yawmi.state.netDone = Yawmi.state.netDone || [];
+  var i = Yawmi.state.netDone.indexOf(id);
+  if (i === -1) Yawmi.state.netDone.push(id); else Yawmi.state.netDone.splice(i, 1);
+  Yawmi.save(); renderNet();
+});
+renderNet();

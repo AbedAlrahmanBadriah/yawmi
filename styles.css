@@ -139,3 +139,5 @@ html, body { overscroll-behavior-x: none; }
 .tl-time { font-size: 12px; color: var(--muted, #8A8578); }
 .tl-title { font-weight: 600; margin-top: 1px; }
 .tl-past { opacity: .45; }
+
+.net-phase { font-weight: 700; margin-top: 10px; color: var(--accent); font-size: 14px; }
