@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0C0E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="يومي">
+<title>يومي — خطة الدراسة</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=2">
+</head>
+<body data-root="../">
+<header class="app-header">
+  <div><div class="kicker" id="today-date"></div><h1>خطة الدراسة</h1></div>
+  <span class="monogram" aria-hidden="true">[AB]</span>
+</header>
+<main>
+
+<div class="card timer-card">
+  <div class="kicker">FOCUS SESSION</div>
+  <div class="timer" id="timer-display" dir="ltr">25:00</div>
+  <div class="row center">
+    <button class="btn-primary btn-small" id="timer-toggle" type="button">ابدأ</button>
+    <button class="btn-ghost btn-small" id="timer-reset" type="button">تصفير</button>
+  </div>
+  <p class="hint" id="study-total"></p>
+</div>
+<h2 class="section-label">أهداف الأسبوع</h2>
+<form id="goal-form" class="quick-add">
+  <input id="goal-title" type="text" placeholder="هدف دراسة جديد…" autocomplete="off" required>
+  <button class="btn-primary btn-small" type="submit">إضافة</button>
+</form>
+<div id="goal-list" class="stack"></div>
+
+</main>
+<nav class="tab-bar" aria-label="التنقّل"><a class="tab" href="../index.html">Today</a><a class="tab" href="schedule.html">Schedule</a><a class="tab" href="tasks.html">Tasks</a><a class="tab is-active" href="study.html">Study</a><a class="tab" href="notes.html">Notes</a></nav>
+<script src="../js/store.js"></script>
+<script src="../js/study.js"></script>
+</body>
+</html>

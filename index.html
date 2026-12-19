@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0C0E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="يومي">
+<title>يومي — اليوم</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body data-root="">
+<header class="app-header">
+  <div><div class="kicker" id="today-date"></div><h1>اليوم</h1></div>
+  <span class="monogram" aria-hidden="true">[AB]</span>
+</header>
+<main>
+
+<div class="widgets">
+  <section class="widget w-wide w-accent" id="w-next"></section>
+  <section class="widget" id="w-tasks-count"></section>
+  <section class="widget" id="w-study"></section>
+  <section class="widget w-wide"><h2 class="widget-title">محاضرات اليوم</h2><div id="today-lectures" class="stack"></div></section>
+  <section class="widget w-wide"><h2 class="widget-title">مهام مستحقة</h2><div id="today-tasks" class="stack"></div></section>
+  <section class="widget"><h2 class="widget-title">أهداف الدراسة</h2><div id="today-goals" class="stack"></div></section>
+  <section class="widget"><h2 class="widget-title">آخر نوت</h2><div id="today-note"></div></section>
+</div>
+
+</main>
+<nav class="tab-bar" aria-label="التنقّل"><a class="tab is-active" href="index.html">Today</a><a class="tab" href="pages/schedule.html">Schedule</a><a class="tab" href="pages/tasks.html">Tasks</a><a class="tab" href="pages/study.html">Study</a><a class="tab" href="pages/notes.html">Notes</a></nav>
+<script src="js/store.js"></script>
+<script src="js/today.js"></script>
+</body>
+</html>

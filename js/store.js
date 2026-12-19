@@ -1,0 +1,76 @@
+'use strict';
+/* Shared store + helpers for all pages. Add a feature = add a page + a script here. */
+var Yawmi = (function () {
+  var KEY = 'yawmi_v1';
+  var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  function load() {
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d) return d; } catch (e) {}
+    return { lectures: [], tasks: [], goals: [], notes: [], studyMinutes: 0 };
+  }
+  var state = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function todayStr(d) { d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  var syncedLectures = [];
+  function lecturesOn(day) {
+    return syncedLectures.concat(state.lectures)
+      .filter(function (l) { return l.day === day; })
+      .sort(function (a, b) { return a.start.localeCompare(b.start); });
+  }
+  /* Lectures synced from Google Calendar by Muse into data/lectures.json */
+  function loadSynced(render) {
+    fetch(document.body.dataset.root + 'data/lectures.json?v=' + Date.now())
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.lectures) { syncedLectures = d.lectures; render(); }
+      }).catch(function () {});
+  }
+  function lectureCard(l, now, deletable) {
+    var hm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    var isNow = l.day === now.getDay() && hm >= l.start && hm < l.end;
+    return '<div class="card lecture' + (isNow ? ' is-now' : '') + '">' +
+      '<div><div class="name" dir="auto">' + esc(l.name) +
+      (isNow ? ' · <span style="color:var(--win)">جارية الآن</span>' : '') + '</div>' +
+      (l.place ? '<div class="meta">' + esc(l.place) + '</div>' : '') + '</div>' +
+      '<div class="mono">' + esc(l.start) + '–' + esc(l.end) + '</div>' +
+      (deletable ? '<button class="del" data-del-lecture="' + l.id + '" aria-label="حذف">✕</button>' : '') +
+      '</div>';
+  }
+  function taskCard(t, kind) {
+    var overdue = kind === 'tasks' && t.due && t.due < todayStr() && !t.done;
+    return '<div class="card task' + (t.done ? ' is-done' : '') + '">' +
+      '<button class="check" data-toggle-' + kind + '="' + t.id + '" aria-label="إنجاز">' + (t.done ? '✓' : '') + '</button>' +
+      '<span class="title" dir="auto">' + esc(t.title) + '</span>' +
+      (t.due ? '<span class="due' + (overdue ? ' overdue' : '') + '">' + esc(t.due.slice(5)) + '</span>' : '') +
+      '<button class="del" data-del-' + kind + '="' + t.id + '" aria-label="حذف">✕</button></div>';
+  }
+  /* Global toggle/delete handling; pages call Yawmi.bindActions(renderFn) */
+  function bindActions(render) {
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-toggle-tasks],[data-toggle-goals],[data-del-tasks],[data-del-goals],[data-del-notes],[data-del-lecture]');
+      if (!el) return;
+      [['toggle-tasks','tasks'],['toggle-goals','goals']].forEach(function (p) {
+        var id = el.getAttribute('data-' + p[0]);
+        if (id) { var it = state[p[1]].find(function (x) { return x.id === id; }); if (it) it.done = !it.done; }
+      });
+      [['del-tasks','tasks'],['del-goals','goals'],['del-notes','notes'],['del-lecture','lectures']].forEach(function (p) {
+        var id = el.getAttribute('data-' + p[0]);
+        if (id) state[p[1]] = state[p[1]].filter(function (x) { return x.id !== id; });
+      });
+      save(); render();
+    });
+  }
+  function registerSW() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register(document.body.dataset.root + 'sw.js').catch(function () {});
+      });
+    }
+  }
+  return { state: state, save: save, uid: uid, esc: esc, DAYS: DAYS,
+    todayStr: todayStr, lecturesOn: lecturesOn, lectureCard: lectureCard,
+    taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced };
+})();
