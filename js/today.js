@@ -1,4 +1,13 @@
 'use strict';
+function remaining(target, now) {
+  var mins = Math.round((target - now) / 60000);
+  if (mins <= 0) return 'الآن';
+  if (mins < 60) return 'بعد ' + mins + ' دقيقة';
+  var h = Math.floor(mins / 60), m = mins % 60;
+  if (h < 24) return 'بعد ' + h + ' ساعة' + (m ? ' و' + m + ' دقيقة' : '');
+  var d = Math.floor(h / 24);
+  return 'بعد ' + d + (d === 1 ? ' يوم' : ' أيام') + (h % 24 ? ' و' + (h % 24) + ' ساعة' : '');
+}
 function render() {
   var now = new Date(), S = Yawmi.state;
   document.getElementById('today-date').textContent =
@@ -48,7 +57,8 @@ function render() {
           '<div style="text-align:end"><div class="mono">' +
           Yawmi.esc(d.due.slice(5, 10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</div>' +
           '<div class="meta"' + (urgent ? ' style="color:var(--accent);font-weight:700"' : '') + '>' +
-          when + '</div></div></div>';
+          when + '</div><div class="countdown">' + remaining(due, now) +
+          '</div></div></div>';
       }).join('')
     : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>';
   var note = S.notes[S.notes.length - 1];

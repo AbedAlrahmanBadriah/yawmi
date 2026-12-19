@@ -121,3 +121,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .widget-link { color: var(--accent); font-weight: 600; text-decoration: none; }
 .lecture .name { font-family: 'IBM Plex Sans Hebrew','IBM Plex Sans Arabic',sans-serif; }
 a.tab { text-decoration: none; }
+
+.countdown { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 2px; white-space: nowrap; }
+.lecture .mono, .lecture .meta, .countdown { white-space: nowrap; }
+.lecture .name { overflow-wrap: break-word; }
+html, body { overscroll-behavior-x: none; }
