@@ -301,3 +301,34 @@ input, select, textarea { background: #232329; border-color: var(--border); colo
 .tab.is-active .tab-num { color: #8A7A2E; }
 .timeline { border-inline-start-color: rgba(245,243,238,.16); }
 .empty { border-color: var(--border); color: var(--ink-3); }
+
+/* --- Structural Money Wise pass: greeting glass header, hero card
+   inside the glass, action tiles, goal-style cards. */
+.app-header { display: block; padding: 22px 20px 20px; border-radius: 28px; }
+.app-header > div { display: flex; flex-direction: column; }
+.app-header .kicker { order: 2; margin-top: 6px; font-family: inherit; letter-spacing: 0; text-transform: none; font-size: .95rem; }
+.app-header h1 { order: 1; font-size: 2rem; font-weight: 500; }
+.app-header h1::after { content: "، عبد الرحمن!"; font-weight: 800; }
+.monogram {
+  position: absolute; top: 22px; inset-inline-end: 20px;
+  border-radius: 99px; padding: 8px 16px; font-size: .8rem;
+}
+body { position: relative; }
+.widgets { gap: 12px; }
+.widget { border-radius: 22px; padding: 18px; }
+.widget.w-accent {
+  border-radius: 24px; padding: 20px;
+  margin-top: -6px;
+}
+.widget.w-accent .big { font-size: 1.55rem; }
+.widget .kicker { color: var(--ink-3); }
+.widget.w-accent .kicker { color: #9A978E; }
+.stat { font-size: 2.4rem; }
+.card { border-radius: 20px; padding: 16px 18px; }
+.task .check { border-radius: 99px; width: 26px; height: 26px; }
+input, select, textarea { border-radius: 16px; padding: 14px 16px; }
+.btn-primary, .btn-ghost { border-radius: 99px; padding: 13px 22px; }
+.tab-bar { border-radius: 99px; padding: 6px; }
+.tab { border-radius: 99px; }
+.progress { height: 8px; }
+.timeline .tl-item, .lecture { border-radius: 18px; }
