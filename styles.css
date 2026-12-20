@@ -184,3 +184,10 @@ textarea{resize:vertical;line-height:1.7}
 .fab{width:54px;flex:none;border:none;border-radius:50%;background:var(--ink);color:var(--paper);font-size:1.5rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 16px 36px rgba(28,27,24,.3);text-decoration:none;transition:transform .14s ease}
 .fab:active{transform:scale(.92) rotate(90deg)}
 .foot-note{text-align:center;margin-top:34px}
+
+/* Time font: normal UI font, tabular numbers, no mono, no wrap.
+   Lecture form: day full row, from/to side by side inside the card. */
+.mono, .tl-time { font-family: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#lecture-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#lecture-form .row label:first-child { grid-column: 1 / -1; }
+#lecture-form input, #lecture-form select { min-width: 0; }
