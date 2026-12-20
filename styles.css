@@ -248,3 +248,16 @@ input, select, textarea { border-color: rgba(28,26,23,.14); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* --- Smooth page transitions (2026-12-20): cross-document View
+   Transitions where supported (Safari 18.2+/Chrome), gentle fade+rise
+   fallback on load everywhere else. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out .22s ease both; }
+::view-transition-new(root) { animation: vt-in .34s cubic-bezier(.22,1,.36,1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+main { animation: rise .45s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root), main { animation: none !important; }
+}
