@@ -1,9 +1,9 @@
 :root {
-  --bg: #0B0C0E; --surface: #131519; --surface-2: #191C22;
-  --ink: #F4F3EF; --ink-2: #B3B0A8; --ink-3: #8A8780;
-  --accent: #FF5733; --accent-soft: rgba(255,87,51,.13);
-  --border: rgba(255,255,255,.09); --border-strong: rgba(255,255,255,.18);
-  --win: #5FD397;
+  --bg: #F7F5F0; --surface: #FFFFFF; --surface-2: #EFEBE2;
+  --ink: #1C1A17; --ink-2: #5C574E; --ink-3: #8A8578;
+  --accent: #E84A24; --accent-soft: rgba(232,74,36,.08);
+  --border: rgba(28,26,23,.10); --border-strong: rgba(28,26,23,.22);
+  --win: #1E8A5A;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { background: var(--bg); }
@@ -13,7 +13,7 @@ body {
   line-height: 1.75; min-height: 100svh;
   padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 96px);
   max-width: 560px; margin-inline: auto;
-  background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(28,26,23,.07) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 .app-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
@@ -54,7 +54,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .row.center { justify-content: center; }
 .row.center > * { flex: 0 0 auto; }
 .btn-primary {
-  font: inherit; font-weight: 600; background: var(--accent); color: #14100E;
+  font: inherit; font-weight: 600; background: var(--accent); color: #FFFFFF;
   border: 1px solid var(--accent); border-radius: 10px; padding: 11px 18px; cursor: pointer;
 }
 .btn-ghost {
@@ -71,7 +71,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   border: 1.5px solid var(--border-strong); background: transparent; color: var(--win);
   font-size: .95rem; line-height: 1; display: grid; place-items: center;
 }
-.task.is-done .check { border-color: var(--win); background: rgba(95,211,151,.12); }
+.task.is-done .check { border-color: var(--win); background: rgba(30,138,90,.10); }
 .task .title { flex: 1; font-weight: 500; }
 .task.is-done .title { color: var(--ink-3); text-decoration: line-through; }
 .task .due { font-size: .78rem; color: var(--ink-3); }
@@ -128,12 +128,12 @@ a.tab { text-decoration: none; }
 html, body { overscroll-behavior-x: none; }
 
 
-.progress { height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; margin-top: 12px; overflow: hidden; }
+.progress { height: 4px; background: rgba(28,26,23,.10); border-radius: 4px; margin-top: 12px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width .6s ease; }
 .deadline-name { font-size: 16px; font-weight: 600; margin: 6px 0 2px; }
-.timeline { border-inline-start: 2px solid var(--line, #23252B); padding-inline-start: 18px; display: grid; gap: 16px; margin-top: 6px; }
+.timeline { border-inline-start: 2px solid var(--border); padding-inline-start: 18px; display: grid; gap: 16px; margin-top: 6px; }
 .tl-item { position: relative; }
-.tl-dot { position: absolute; inset-inline-start: -24px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #3A3D45; }
+.tl-dot { position: absolute; inset-inline-start: -24px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #C9C2B4; }
 .tl-deadline .tl-dot, .tl-now .tl-dot { background: var(--accent); }
 .tl-now .tl-time { color: var(--accent); font-weight: 700; }
 .tl-time { font-size: 12px; color: var(--muted, #8A8578); }

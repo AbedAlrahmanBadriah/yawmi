@@ -1,4 +1,4 @@
-var CACHE = 'yawmi-v12';
+var CACHE = 'yawmi-v13';
 var ASSETS = ['./', 'index.html', 'pages/schedule.html', 'pages/tasks.html',
   'pages/study.html', 'pages/notes.html', 'styles.css?v=11',
   'js/store.js?v=11', 'js/today.js?v=11', 'js/schedule.js?v=11', 'js/tasks.js?v=11', 'js/study.js?v=11', 'js/notes.js?v=11',
