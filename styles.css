@@ -191,3 +191,11 @@ textarea{resize:vertical;line-height:1.7}
 #lecture-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #lecture-form .row label:first-child { grid-column: 1 / -1; }
 #lecture-form input, #lecture-form select { min-width: 0; }
+
+/* iOS time inputs: force them to shrink inside the grid cell */
+#lecture-form .row label { min-width: 0; overflow: hidden; }
+#lecture-form input[type="time"] {
+  width: 100%; max-width: 100%; min-width: 0;
+  -webkit-appearance: none; appearance: none;
+  text-align: center;
+}
