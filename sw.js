@@ -1,7 +1,7 @@
-var CACHE = 'yawmi-v19';
+var CACHE = 'yawmi-v20';
 var ASSETS = ['./', 'index.html', 'pages/schedule.html', 'pages/tasks.html',
-  'pages/study.html', 'pages/notes.html', 'styles.css?v=11',
-  'js/store.js?v=11', 'js/today.js?v=11', 'js/schedule.js?v=11', 'js/tasks.js?v=11', 'js/study.js?v=11', 'js/notes.js?v=11',
+  'pages/study.html', 'pages/notes.html', 'styles.css?v=19',
+  'js/store.js?v=12', 'js/today.js?v=12', 'js/schedule.js?v=12', 'js/tasks.js?v=12', 'js/study.js?v=12', 'js/notes.js?v=12',
   'data/lectures.json', 'data/deadlines.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })

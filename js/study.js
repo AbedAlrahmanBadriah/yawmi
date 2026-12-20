@@ -3,6 +3,8 @@ function render() {
   var now = new Date();
   document.getElementById('today-date').textContent =
     Yawmi.DAYS[now.getDay()] + ' · ' + Yawmi.todayStr(now);
+  var openGoals = Yawmi.state.goals.filter(function (g) { return !g.done; }).length;
+  document.getElementById('goals-count').textContent = openGoals ? openGoals + ' مفتوحة' : '';
   document.getElementById('goal-list').innerHTML = Yawmi.state.goals.length
     ? Yawmi.state.goals.map(function (g) { return Yawmi.taskCard(g, 'goals'); }).join('')
     : '<div class="empty">لا أهداف بعد. مثال: إنهاء Day 1–3 من خطة الـnetworking.</div>';
@@ -74,9 +76,9 @@ function renderNet() {
     ph.items.forEach(function (item, ii) {
       var id = pi + '-' + ii; total++;
       var isDone = done.indexOf(id) !== -1; if (isDone) finished++;
-      html += '<div class="card task' + (isDone ? ' done' : '') + '">' +
+      html += '<div class="task' + (isDone ? ' is-done' : '') + '">' +
         '<button class="check" data-net="' + id + '" aria-label="إنجاز">' + (isDone ? '✓' : '') + '</button>' +
-        '<span class="title" dir="auto">' + Yawmi.esc(item) + '</span></div>';
+        '<div class="task-main"><div class="title" dir="auto">' + Yawmi.esc(item) + '</div></div></div>';
     });
   });
   document.getElementById('net-plan').innerHTML = html;
@@ -84,6 +86,7 @@ function renderNet() {
   document.getElementById('net-progress').textContent =
     'أنجزت ' + finished + ' من ' + total + ' خطوات · ' + pct + '% — كل مفهوم = لاب بإيدك';
   document.getElementById('net-bar').style.width = pct + '%';
+  document.getElementById('net-pct').textContent = pct + '%';
 }
 document.getElementById('net-plan').addEventListener('click', function (e) {
   var el = e.target.closest('[data-net]'); if (!el) return;

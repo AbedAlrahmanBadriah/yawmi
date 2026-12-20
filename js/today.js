@@ -14,6 +14,9 @@ function atTime(now, hm) {
 }
 function render() {
   var now = new Date(), S = Yawmi.state;
+  var hour = now.getHours();
+  document.getElementById('greeting').textContent =
+    hour < 12 ? 'صباح الخير،' : hour < 18 ? 'نهارك سعيد،' : 'مساء الخير،';
   document.getElementById('today-date').textContent =
     Yawmi.DAYS[now.getDay()] + ' · ' + Yawmi.todayStr(now);
   var list = Yawmi.lecturesOn(now.getDay());
@@ -26,32 +29,55 @@ function render() {
     var pct = inLec ? Math.min(100, (now - atTime(now, next.start)) / span * 100)
                     : Math.max(4, 100 - (target - now) / (12 * 3600000) * 100);
     document.getElementById('w-next').innerHTML =
-      '<div class="kicker">' + (inLec ? 'NOW' : 'NEXT LECTURE') + '</div>' +
-      '<div class="big" dir="auto">' + Yawmi.esc(next.name) + '</div>' +
-      '<div class="meta"><span class="mono">' + Yawmi.esc(next.start) + '–' + Yawmi.esc(next.end) + '</span>' +
-      (next.place ? ' · ' + Yawmi.esc(next.place) : '') + '</div>' +
-      '<div class="countdown">' + (inLec ? 'تنتهي ' : 'تبدأ ') + remaining(target, now) + '</div>' +
-      '<div class="progress"><div style="width:' + pct.toFixed(0) + '%"></div></div>';
+      '<span class="badge' + (inLec ? ' live' : '') + '"><span class="dot"></span>' +
+      (inLec ? 'جارية الآن · NOW' : 'المحاضرة الجاية · NEXT LECTURE') + '</span>' +
+      '<div class="hero-name" dir="auto">' + Yawmi.esc(next.name) + '</div>' +
+      '<div class="hero-meta"><span class="mono" dir="ltr">' + Yawmi.esc(next.start) + '–' + Yawmi.esc(next.end) + '</span>' +
+      (next.place ? ' · <span dir="auto">' + Yawmi.esc(next.place) + '</span>' : '') + '</div>' +
+      '<div class="hero-count">' + (inLec ? 'بتخلص ' : 'بتبدأ ') + remaining(target, now) + '</div>' +
+      '<div class="progress"><div style="width:' + pct.toFixed(0) + '%"></div></div>' +
+      '<div class="hero-foot"><span class="hand">كمّل، قربت</span>' +
+      '<a href="pages/schedule.html">الدوام كله ←</a></div>';
   } else {
     document.getElementById('w-next').innerHTML =
-      '<div class="kicker">اليوم</div><div class="big">لا محاضرات متبقية</div>' +
-      '<div class="meta">وقت للمهام والدراسة.</div>';
+      '<span class="badge"><span class="dot"></span>اليوم</span>' +
+      '<div class="hero-name">لا محاضرات متبقية</div>' +
+      '<div class="hero-meta">وقت للمهام والدراسة على مهلك.</div>' +
+      '<div class="hero-foot"><span class="hand">استراحة مستحقة</span>' +
+      '<a href="pages/study.html">جلسة تركيز ←</a></div>';
   }
   var upcoming = Yawmi.deadlines().filter(function (d) {
     return new Date(d.due) >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
   });
   var first = upcoming[0];
-  document.getElementById('w-deadline').innerHTML = first
-    ? '<div class="kicker">' + (first.due.slice(0,10) === Yawmi.todayStr() ? 'DEADLINE TODAY' : 'NEXT DEADLINE') + '</div>' +
-      '<div class="deadline-name" dir="auto">' + Yawmi.esc(first.title) + '</div>' +
-      '<div class="meta"><span class="mono">' + Yawmi.esc(first.due.slice(5,10)) + ' ' + Yawmi.esc(first.due.slice(11)) + '</span></div>' +
-      '<div class="countdown">' + remaining(new Date(first.due), now) + '</div>'
-    : '<div class="kicker">DEADLINES</div><div class="deadline-name">لا شي قادم</div>' +
-      '<div class="meta">نظيف من التسليمات.</div>';
-  document.getElementById('w-study').innerHTML =
-    '<div class="kicker">FOCUS</div><div class="stat">' + S.studyMinutes +
-    '<span class="stat-unit"> دقيقة</span></div>' +
-    '<div class="meta"><a class="widget-link" href="pages/study.html">New session ←</a></div>';
+  var netDone = (S.netDone || []).length, netTotal = 17;
+  var netPct = Math.round(netDone / netTotal * 100);
+  var due = S.tasks.filter(function (t) { return !t.done && (!t.due || t.due <= Yawmi.todayStr()); });
+  document.getElementById('focus-cards').innerHTML =
+    '<a class="goal-card" href="pages/study.html">' +
+      '<span class="pill">● قيد التقدم</span>' +
+      '<div class="g-title">خطة النتووركينج</div>' +
+      '<div class="g-meta">12 أسبوع · CCNA صيف 2027</div>' +
+      '<div class="g-pct">' + netPct + '%</div>' +
+      '<div class="progress"><div style="width:' + netPct + '%"></div></div>' +
+      '<div class="g-meta" style="margin-top:8px">' + netDone + ' من ' + netTotal + ' خطوات</div></a>' +
+    (first
+      ? '<a class="goal-card" href="pages/schedule.html">' +
+        '<span class="pill' + (first.due.slice(0,10) === Yawmi.todayStr() ? ' urgent' : '') + '">● أقرب تسليم</span>' +
+        '<div class="g-title" dir="auto">' + Yawmi.esc(first.title) + '</div>' +
+        '<div class="g-meta"><span class="mono" dir="ltr">' + Yawmi.esc(first.due.slice(5,10)) + ' ' + Yawmi.esc(first.due.slice(11)) + '</span></div>' +
+        '<div class="g-pct countdown" style="font-size:1rem">' + remaining(new Date(first.due), now) + '</div></a>'
+      : '<div class="goal-card"><span class="pill">● التسليمات</span>' +
+        '<div class="g-title">لا شي قادم</div><div class="g-meta">نظيف من التسليمات.</div></div>') +
+    '<a class="goal-card" href="pages/study.html">' +
+      '<span class="pill">● تركيز</span>' +
+      '<div class="g-big">' + S.studyMinutes + ' <small>دقيقة</small></div>' +
+      '<div class="g-meta">مجموع جلسات التركيز المنجزة</div>' +
+      '<div class="g-pct" style="color:var(--sage-deep)">جلسة جديدة ←</div></a>' +
+    '<a class="goal-card" href="pages/tasks.html">' +
+      '<span class="pill' + (due.length ? ' urgent' : '') + '">● مهام مستحقة</span>' +
+      '<div class="g-big">' + due.length + ' <small>مهام</small></div>' +
+      '<div class="g-meta">' + (due.length ? 'أقربها: ' + Yawmi.esc(due[0].title) : 'نظيف، لا شي مستحق') + '</div></a>';
   var events = list.map(function (l) {
     return { time: l.start, end: l.end, title: l.name, sub: l.place, kind: 'lecture' };
   }).concat(upcoming.filter(function (d) { return d.due.slice(0,10) === Yawmi.todayStr(); })
@@ -60,32 +86,31 @@ function render() {
                sub: d.kind === 'exam' ? 'امتحان' : 'تسليم', kind: 'deadline' };
     })).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
   var nowInserted = false, html = '';
-  events.forEach(function (e) {
-    if (!nowInserted && e.time > hm) {
-      html += '<div class="tl-item tl-now"><span class="tl-dot"></span>' +
-        '<div class="tl-time mono" dir="ltr">' + hm + ' · NOW</div></div>';
-      nowInserted = true;
-    }
-    var past = e.end <= hm;
-    html += '<div class="tl-item' + (past ? ' tl-past' : '') + (e.kind === 'deadline' ? ' tl-deadline' : '') + '">' +
-      '<span class="tl-dot"></span>' +
-      '<div class="tl-time mono" dir="ltr">' + Yawmi.esc(e.time) + (e.end !== e.time ? '–' + Yawmi.esc(e.end) : '') + '</div>' +
-      '<div class="tl-title" dir="auto">' + Yawmi.esc(e.title) + '</div>' +
-      (e.sub ? '<div class="meta" dir="auto">' + Yawmi.esc(e.sub) + '</div>' : '') + '</div>';
-  });
-  if (!nowInserted && events.length) {
-    html += '<div class="tl-item tl-now"><span class="tl-dot"></span>' +
-      '<div class="tl-time mono" dir="ltr">' + hm + ' · NOW</div></div>';
+  function nowRow() {
+    return '<div class="now-row"><div class="tl-time" dir="ltr">' + hm + '</div>' +
+      '<div class="now-line"><span class="now-dot"></span><span class="now-bar"></span>' +
+      '<span class="now-label">NOW</span></div></div>';
   }
+  events.forEach(function (e) {
+    if (!nowInserted && e.time > hm) { html += nowRow(); nowInserted = true; }
+    var past = e.end <= hm, isNow = e.time <= hm && e.end > hm;
+    html += '<div class="tl-row' + (past ? ' is-past' : '') + '">' +
+      '<div class="tl-time" dir="ltr">' + Yawmi.esc(e.time) + '</div>' +
+      '<div class="event-card' + (isNow ? ' is-now' : '') + (e.kind === 'deadline' ? ' is-deadline' : '') + '">' +
+      '<span class="icon-tile" aria-hidden="true">' + (e.kind === 'deadline' ? '!' : '◐') + '</span>' +
+      '<div class="ev-main"><div class="ev-title" dir="auto">' + Yawmi.esc(e.title) + '</div>' +
+      '<div class="ev-meta"><span class="mono" dir="ltr">' + Yawmi.esc(e.time) +
+      (e.end !== e.time ? '–' + Yawmi.esc(e.end) : '') + '</span>' +
+      (e.sub ? ' · <span dir="auto">' + Yawmi.esc(e.sub) + '</span>' : '') + '</div></div>' +
+      '<span class="chev" aria-hidden="true">‹</span></div></div>';
+  });
+  if (!nowInserted && events.length) html += nowRow();
   document.getElementById('today-timeline').innerHTML = events.length ? html
-    : '<div class="empty">لا أحداث اليوم.</div>';
-  var due = S.tasks.filter(function (t) { return !t.done && (!t.due || t.due <= Yawmi.todayStr()); });
-  document.getElementById('w-tasks-count').innerHTML =
-    '<div class="kicker">TASKS DUE</div><div class="stat">' + due.length + '</div>' +
-    '<div class="meta">' + (due.length ? 'أقربها: ' + Yawmi.esc(due[0].title) : 'نظيف، لا شي مستحق') + '</div>';
+    : '<div class="empty">لا أحداث اليوم. يومك فاضي، استغله على مهلك.</div>';
+  document.getElementById('tasks-count').textContent = due.length ? due.length + ' مهام' : '';
   document.getElementById('today-tasks').innerHTML = due.length
     ? due.map(function (t) { return Yawmi.taskCard(t, 'tasks'); }).join('')
-    : '<div class="empty">لا مهام مستحقة.</div>';
+    : '<div class="empty">لا مهام مستحقة. نظيف.</div>';
   var goals = S.goals.filter(function (g) { return !g.done; });
   document.getElementById('today-goals').innerHTML = goals.length
     ? goals.slice(0, 3).map(function (g) { return Yawmi.taskCard(g, 'goals'); }).join('')
@@ -96,17 +121,19 @@ function render() {
         var days = Math.round((new Date(dueD.getFullYear(), dueD.getMonth(), dueD.getDate()) -
           new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
         var when = days === 0 ? 'اليوم' : days === 1 ? 'بكرة' : 'بعد ' + days + ' أيام';
-        return '<div class="card lecture"><div><div class="name" dir="auto">' + Yawmi.esc(d.title) + '</div>' +
-          '<div class="meta">' + (d.kind === 'exam' ? 'امتحان' : 'تسليم') + '</div></div>' +
-          '<div style="text-align:end"><div class="mono">' + Yawmi.esc(d.due.slice(5,10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</div>' +
-          '<div class="meta"' + (days <= 1 ? ' style="color:var(--accent);font-weight:700"' : '') + '>' + when + '</div>' +
+        return '<div class="deadline-row"><span class="icon-tile" aria-hidden="true">!</span>' +
+          '<div class="ev-main"><div class="ev-title" dir="auto">' + Yawmi.esc(d.title) + '</div>' +
+          '<div class="ev-meta">' + (d.kind === 'exam' ? 'امتحان' : 'تسليم') +
+          ' · <span class="mono" dir="ltr">' + Yawmi.esc(d.due.slice(5,10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</span></div></div>' +
+          '<div class="when"><div class="day-word' + (days <= 1 ? ' urgent' : '') + '">' + when + '</div>' +
           '<div class="countdown">' + remaining(dueD, now) + '</div></div></div>';
       }).join('')
     : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>';
   var note = S.notes[S.notes.length - 1];
   document.getElementById('today-note').innerHTML = note
-    ? '<div class="note-title" dir="auto">' + Yawmi.esc(note.title || 'بدون عنوان') + '</div>' +
-      '<div class="meta note-body">' + Yawmi.esc(note.body.slice(0, 90)) + '</div>'
+    ? '<div class="card"><div class="note-title" dir="auto">' + Yawmi.esc(note.title || 'بدون عنوان') + '</div>' +
+      '<div class="note-body">' + Yawmi.esc(note.body.slice(0, 140)) + '</div>' +
+      '<div class="note-foot"><span class="note-date">' + Yawmi.esc(note.date) + '</span></div></div>'
     : '<div class="empty">لا نوتس بعد.</div>';
 }
 Yawmi.bindActions(render); render(); Yawmi.loadSynced(render); Yawmi.loadDeadlines(render); Yawmi.registerSW();

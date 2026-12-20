@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101012">
+<meta name="theme-color" content="#FAF7F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="يومي">
 <title>يومي — الدوام</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -13,36 +13,52 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=18">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600&family=JetBrains+Mono:wght@400&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=19">
 </head>
 <body data-root="../">
-<header class="app-header">
-  <div><div class="kicker" id="today-date"></div><h1>الدوام</h1></div>
-  <span class="monogram" aria-hidden="true">AB</span>
-</header>
 <main>
-
-<div id="week-schedule" class="stack"></div>
-<form id="lecture-form" class="card form-card">
-  <h2 class="form-title">محاضرة جديدة</h2>
-  <label>اسم الكورس (بالعبري)<input id="lec-name" type="text" dir="auto" placeholder="مثال: תכנות מונחה עצמים" required></label>
-  <div class="row">
-    <label>اليوم<select id="lec-day">
-      <option value="0">الأحد</option><option value="1">الاثنين</option>
-      <option value="2">الثلاثاء</option><option value="3">الأربعاء</option>
-      <option value="4">الخميس</option><option value="5">الجمعة</option>
-      <option value="6">السبت</option></select></label>
-    <label>من<input id="lec-start" type="time" required></label>
-    <label>إلى<input id="lec-end" type="time" required></label>
+  <div>
+    <div class="top-row">
+      <span class="hand">يوم حلو إن شاء الله</span>
+      <span class="avatar" aria-hidden="true">AB</span>
+    </div>
+    <h1 class="page-title">الدوام</h1>
+    <div class="subtitle">خطّط لليوم. ابنِ لبكرة.</div>
+    <div class="date-line" id="today-date"></div>
   </div>
-  <label>المكان (اختياري)<input id="lec-place" type="text" placeholder="قاعة / مبنى"></label>
-  <button class="btn-primary" type="submit">إضافة المحاضرة</button>
-</form>
 
+  <section>
+    <div class="month-line">
+      <span class="month" id="month-label"></span>
+      <span class="hand tilt-r">أسبوعك بنظرة</span>
+    </div>
+    <div class="week-strip" id="week-strip" role="tablist" aria-label="أيام الأسبوع"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2 id="day-heading">محاضرات اليوم</h2><span class="count-note" id="day-count"></span></div>
+    <div class="timeline" id="day-schedule"></div>
+  </section>
+
+  <form id="lecture-form" class="card form-card">
+    <h2 class="form-title">محاضرة جديدة</h2>
+    <label>اسم الكورس (بالعبري)<input id="lec-name" type="text" dir="auto" placeholder="مثال: תכנות מונחה עצמים" required></label>
+    <div class="row">
+      <label>اليوم<select id="lec-day">
+        <option value="0">الأحد</option><option value="1">الاثنين</option>
+        <option value="2">الثلاثاء</option><option value="3">الأربعاء</option>
+        <option value="4">الخميس</option><option value="5">الجمعة</option>
+        <option value="6">السبت</option></select></label>
+      <label>من<input id="lec-start" type="time" required></label>
+      <label>إلى<input id="lec-end" type="time" required></label>
+    </div>
+    <label>المكان (اختياري)<input id="lec-place" type="text" placeholder="قاعة / مبنى"></label>
+    <button class="btn-primary" type="submit">إضافة المحاضرة</button>
+  </form>
 </main>
-<nav class="tab-bar" aria-label="التنقّل"><a class="tab" href="../index.html">Today</a><a class="tab is-active" href="schedule.html">Schedule</a><a class="tab" href="tasks.html">Tasks</a><a class="tab" href="study.html">Study</a><a class="tab" href="notes.html">Notes</a></nav>
-<script src="../js/store.js?v=11"></script>
-<script src="../js/schedule.js?v=11"></script>
+<div class="tab-wrap"><nav class="tab-bar" aria-label="التنقّل"><a class="tab" href="../index.html">Today</a><a class="tab is-active" href="schedule.html">Schedule</a><a class="tab" href="tasks.html">Tasks</a><a class="tab" href="study.html">Study</a><a class="tab" href="notes.html">Notes</a></nav><button class="fab" type="button" data-focus="lec-name" aria-label="محاضرة جديدة">+</button></div>
+<script src="../js/store.js?v=12"></script>
+<script src="../js/schedule.js?v=12"></script>
 </body>
 </html>

@@ -31,20 +31,24 @@ var Yawmi = (function () {
   function lectureCard(l, now, deletable) {
     var hm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
     var isNow = l.day === now.getDay() && hm >= l.start && hm < l.end;
-    return '<div class="card lecture' + (isNow ? ' is-now' : '') + '">' +
-      '<div><div class="name" dir="auto">' + esc(l.name) +
-      (isNow ? ' · <span style="color:var(--win)">جارية الآن</span>' : '') + '</div>' +
-      (l.place ? '<div class="meta">' + esc(l.place) + '</div>' : '') + '</div>' +
-      '<div class="mono">' + esc(l.start) + '–' + esc(l.end) + '</div>' +
-      (deletable ? '<button class="del" data-del-lecture="' + l.id + '" aria-label="حذف">✕</button>' : '') +
-      '</div>';
+    return '<div class="tl-row' + (l.end <= hm && l.day === now.getDay() ? ' is-past' : '') + '">' +
+      '<div class="tl-time" dir="ltr">' + esc(l.start) + '</div>' +
+      '<div class="event-card' + (isNow ? ' is-now' : '') + '">' +
+      '<span class="icon-tile" aria-hidden="true">' + (isNow ? '●' : '◐') + '</span>' +
+      '<div class="ev-main"><div class="ev-title" dir="auto">' + esc(l.name) + '</div>' +
+      '<div class="ev-meta"><span class="mono" dir="ltr">' + esc(l.start) + '–' + esc(l.end) + '</span>' +
+      (l.place ? ' · <span dir="auto">' + esc(l.place) + '</span>' : '') +
+      (isNow ? ' · جارية الآن' : '') + '</div></div>' +
+      (deletable && l.id ? '<button class="del" data-del-lecture="' + l.id + '" aria-label="حذف">✕</button>' : '<span class="chev" aria-hidden="true">‹</span>') +
+      '</div></div>';
   }
   function taskCard(t, kind) {
     var overdue = kind === 'tasks' && t.due && t.due < todayStr() && !t.done;
-    return '<div class="card task' + (t.done ? ' is-done' : '') + '">' +
+    return '<div class="task' + (t.done ? ' is-done' : '') + '">' +
       '<button class="check" data-toggle-' + kind + '="' + t.id + '" aria-label="إنجاز">' + (t.done ? '✓' : '') + '</button>' +
-      '<span class="title" dir="auto">' + esc(t.title) + '</span>' +
-      (t.due ? '<span class="due' + (overdue ? ' overdue' : '') + '">' + esc(t.due.slice(5)) + '</span>' : '') +
+      '<div class="task-main"><div class="title" dir="auto">' + esc(t.title) + '</div>' +
+      (t.due ? '<div class="task-meta' + (overdue ? '" style="color:var(--danger);font-weight:700' : '') + '">' +
+        (overdue ? 'متأخرة · ' : 'موعدها ') + esc(t.due.slice(5)) + '</div>' : '') + '</div>' +
       '<button class="del" data-del-' + kind + '="' + t.id + '" aria-label="حذف">✕</button></div>';
   }
   /* Global toggle/delete handling; pages call Yawmi.bindActions(renderFn) */
@@ -79,6 +83,12 @@ var Yawmi = (function () {
       });
     }
   }
+  document.addEventListener('click', function (e) {
+    var fab = e.target.closest('[data-focus]');
+    if (!fab) return;
+    var input = document.getElementById(fab.getAttribute('data-focus'));
+    if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function(){ input.focus(); }, 350); }
+  });
   var PAGES = ['index.html', 'pages/schedule.html', 'pages/tasks.html', 'pages/study.html', 'pages/notes.html'];
   var touchX = null, touchY = null;
   document.addEventListener('touchstart', function (e) {
