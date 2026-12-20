@@ -204,3 +204,47 @@ h1 { font-size: 3rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1
 .tab.is-active .tab-num { color: var(--accent); }
 .btn-primary { background: #16130F; border-color: #16130F; }
 input, select, textarea { border-color: rgba(28,26,23,.14); }
+
+/* --- Motion + graphics pass (2026-12-20): staggered entrance, living
+   next-card, micro-interactions. Respects prefers-reduced-motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes pulse-dot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .55; } }
+@keyframes drift { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.app-header { animation: rise .55s cubic-bezier(.22,1,.36,1) both; }
+.widgets > *, .stack > *, .view.is-active > * { animation: rise .6s cubic-bezier(.22,1,.36,1) both; }
+.widgets > *:nth-child(1) { animation-delay: .05s; }
+.widgets > *:nth-child(2) { animation-delay: .12s; }
+.widgets > *:nth-child(3) { animation-delay: .19s; }
+.widgets > *:nth-child(4) { animation-delay: .26s; }
+.widgets > *:nth-child(5) { animation-delay: .33s; }
+.widgets > *:nth-child(6) { animation-delay: .40s; }
+.widgets > *:nth-child(7) { animation-delay: .47s; }
+.widgets > *:nth-child(8) { animation-delay: .54s; }
+.widgets > *:nth-child(9) { animation-delay: .61s; }
+.widget.w-accent, .next-card { position: relative; overflow: hidden; }
+.widget.w-accent::before, .next-card::before {
+  content: ""; position: absolute; width: 340px; height: 340px; border-radius: 50%;
+  inset-inline-end: -130px; top: -170px; pointer-events: none;
+  background:
+    radial-gradient(circle, transparent 58%, rgba(255,138,102,.35) 59%, transparent 60%),
+    radial-gradient(circle, transparent 70%, rgba(247,245,240,.16) 71%, transparent 72%),
+    radial-gradient(circle, transparent 82%, rgba(247,245,240,.10) 83%, transparent 84%);
+  animation: drift 60s linear infinite;
+}
+.widget.w-accent::after, .next-card::after {
+  content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: #FF5733; inset-inline-end: 22px; top: 22px;
+  box-shadow: 0 0 0 6px rgba(255,87,51,.18);
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+.tl-now .tl-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+.progress > div { transition: width .9s cubic-bezier(.22,1,.36,1); }
+.card, .widget { transition: transform .18s ease; }
+.card:active, .widget:active { transform: scale(.985); }
+.tab { transition: background .22s ease, color .22s ease, transform .12s ease; }
+.tab:active { transform: scale(.94); }
+.monogram { transition: transform .3s cubic-bezier(.22,1,.36,1); }
+.monogram:active { transform: rotate(-6deg) scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
