@@ -261,3 +261,43 @@ main { animation: rise .45s cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root), main { animation: none !important; }
 }
+
+/* --- Money Wise redesign (2026-12-20, from Abdelrahman's Pinterest ref):
+   charcoal base, pastel glass header, black hero card, dark tiles,
+   pastel progress. Languages/layout unchanged. */
+:root {
+  --bg: #101012; --surface: #1B1B1F; --surface-2: #232329;
+  --ink: #F5F3EE; --ink-2: #C9C6BC; --ink-3: #9A978E;
+  --accent: #F2E8B8; --accent-soft: rgba(242,232,184,.14);
+  --border: rgba(245,243,238,.09); --border-strong: rgba(245,243,238,.2);
+  --win: #A8D8B9;
+}
+body { background: var(--bg); background-image: none; }
+.app-header {
+  background: linear-gradient(135deg, #F2E8B8, #DCE8D8 45%, #C9D4F2);
+  color: #17171A; border: none; border-radius: 26px;
+  padding: 20px; margin-bottom: 18px;
+}
+.app-header h1 { font-size: 2.2rem; }
+.app-header .kicker { color: #4A4A52; }
+.monogram { background: #17171A; color: #F5F3EE; }
+.card, .widget {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; box-shadow: none;
+}
+.widget.w-accent, .next-card { background: #0B0B0D; color: #F5F3EE; border: 1px solid var(--border); }
+.widget.w-accent::before, .next-card::before { display: none; }
+.widget.w-accent .countdown, .next-card .countdown { color: #F2E8B8; }
+.widget.w-accent .widget-title, .next-card .meta { color: #9A978E; }
+.widget-title, .section-label { color: var(--ink-3); }
+.progress { background: #0B0B0D; }
+.progress > div { background: linear-gradient(90deg, #F2E8B8, #C9D4F2); }
+input, select, textarea { background: #232329; border-color: var(--border); color: var(--ink); }
+.btn-primary { background: #F5F3EE; color: #17171A; border-color: #F5F3EE; }
+.btn-ghost { color: var(--ink); border-color: var(--border-strong); }
+.tab-bar { background: rgba(27,27,31,.92); border-color: var(--border); }
+.tab { color: #9A978E; }
+.tab.is-active { background: #F5F3EE; color: #17171A; }
+.tab.is-active .tab-num { color: #8A7A2E; }
+.timeline { border-inline-start-color: rgba(245,243,238,.16); }
+.empty { border-color: var(--border); color: var(--ink-3); }
