@@ -9,7 +9,7 @@
 html { background: var(--bg); }
 body {
   background: var(--bg); color: var(--ink);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: 'Readex Pro', system-ui, sans-serif;
   line-height: 1.75; min-height: 100svh;
   padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 96px);
   max-width: 560px; margin-inline: auto;
@@ -114,12 +114,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   border-color: rgba(255,87,51,.4);
   background: linear-gradient(180deg, var(--accent-soft), var(--surface));
 }
-.widget .big { font-size: 1.3rem; font-weight: 700; line-height: 1.5; font-family: 'IBM Plex Sans Hebrew','IBM Plex Sans Arabic',sans-serif; }
+.widget .big { font-size: 1.3rem; font-weight: 700; line-height: 1.5; font-family: 'IBM Plex Sans Hebrew','Readex Pro',sans-serif; }
 .widget-title { font-size: .85rem; font-weight: 600; color: var(--ink-2); margin-bottom: 10px; }
 .stat { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; font-weight: 500; line-height: 1.25; }
-.stat-unit { font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: .9rem; color: var(--ink-2); }
+.stat-unit { font-family: 'Readex Pro', sans-serif; font-size: .9rem; color: var(--ink-2); }
 .widget-link { color: var(--accent); font-weight: 600; text-decoration: none; }
-.lecture .name { font-family: 'IBM Plex Sans Hebrew','IBM Plex Sans Arabic',sans-serif; }
+.lecture .name { font-family: 'IBM Plex Sans Hebrew','Readex Pro',sans-serif; }
 a.tab { text-decoration: none; }
 
 .countdown { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 2px; white-space: nowrap; }
@@ -177,3 +177,30 @@ input, select, textarea { border-radius: 12px; background: #FBF9F4; }
 .empty { border-radius: 20px; }
 .stat { letter-spacing: -.03em; }
 .section-label, .widget-title { letter-spacing: .01em; }
+
+/* --- Full redesign pass (2026-12-20, Abdelrahman gave full freedom):
+   editorial paper, big type, inverted next-lecture card, hairline rules. */
+body { background-image: none; padding-top: calc(env(safe-area-inset-top) + 28px); }
+.app-header { border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 26px; align-items: flex-end; }
+.kicker { color: var(--ink-2); font-size: .72rem; }
+h1 { font-size: 3rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.monogram { background: var(--accent); color: #fff; font-size: .85rem; padding: 8px 10px; }
+.widget, .card { border: none; box-shadow: 0 1px 0 rgba(28,26,23,.06), 0 16px 32px -20px rgba(28,26,23,.25); }
+.widget.w-accent, .next-card {
+  background: #16130F; color: #F7F5F0; border: none;
+  padding: 24px 22px;
+}
+.widget.w-accent .widget-title, .next-card .meta { color: #B8B0A2; }
+.widget.w-accent .big, .next-card .big { font-size: 1.7rem; line-height: 1.4; }
+.widget.w-accent .countdown, .next-card .countdown { color: #FF8A66; font-size: 14px; }
+.widget.w-accent .progress { background: rgba(247,245,240,.18); }
+.widget-title { font-family: 'JetBrains Mono', monospace; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.stat { font-size: 2.8rem; font-weight: 600; }
+.section-label { font-family: 'JetBrains Mono', monospace; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+.timeline { border-inline-start: 1px solid rgba(28,26,23,.15); }
+.tab-bar { background: rgba(22,19,15,.92); border-color: rgba(247,245,240,.1); }
+.tab { color: #9A937F; }
+.tab.is-active { background: #F7F5F0; color: #16130F; }
+.tab.is-active .tab-num { color: var(--accent); }
+.btn-primary { background: #16130F; border-color: #16130F; }
+input, select, textarea { border-color: rgba(28,26,23,.14); }
