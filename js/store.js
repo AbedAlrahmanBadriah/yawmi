@@ -4,8 +4,14 @@ var Yawmi = (function () {
   var KEY = 'yawmi_v1';
   var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d) return d; } catch (e) {}
-    return { lectures: [], tasks: [], goals: [], notes: [], studyMinutes: 0 };
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!d || typeof d !== 'object') d = {};
+    ['lectures','tasks','goals','notes','netDone'].forEach(function (k) {
+      if (!Array.isArray(d[k])) d[k] = [];
+    });
+    if (typeof d.studyMinutes !== 'number' || isNaN(d.studyMinutes)) d.studyMinutes = 0;
+    return d;
   }
   var state = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -92,7 +98,7 @@ var Yawmi = (function () {
   var PAGES = ['index.html', 'pages/schedule.html', 'pages/tasks.html', 'pages/study.html', 'pages/notes.html'];
   var touchX = null, touchY = null;
   document.addEventListener('touchstart', function (e) {
-    if (e.target.closest('input, textarea, select')) { touchX = null; return; }
+    if (e.target.closest('input, textarea, select, .hscroll')) { touchX = null; return; }
     touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchend', function (e) {

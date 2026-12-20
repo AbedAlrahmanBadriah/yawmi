@@ -5,8 +5,9 @@ function render() {
   var now = new Date();
   document.getElementById('today-date').textContent =
     Yawmi.DAYS[now.getDay()] + ' · ' + Yawmi.todayStr(now);
+  var selDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + selectedOffset);
   document.getElementById('month-label').textContent =
-    MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+    MONTHS[selDate.getMonth()] + ' ' + selDate.getFullYear();
   var strip = '';
   for (var i = 0; i < 7; i++) {
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
@@ -36,12 +37,18 @@ document.getElementById('week-strip').addEventListener('click', function (e) {
 });
 document.getElementById('lecture-form').addEventListener('submit', function (e) {
   e.preventDefault();
+  var start = document.getElementById('lec-start').value;
+  var end = document.getElementById('lec-end').value;
+  if (!start || !end || end <= start) { alert('وقت النهاية لازم يكون بعد وقت البداية.'); return; }
+  var day = Number(document.getElementById('lec-day').value);
   Yawmi.state.lectures.push({ id: Yawmi.uid(),
     name: document.getElementById('lec-name').value.trim(),
-    day: Number(document.getElementById('lec-day').value),
-    start: document.getElementById('lec-start').value,
-    end: document.getElementById('lec-end').value,
+    day: day,
+    start: start,
+    end: end,
     place: document.getElementById('lec-place').value.trim() });
-  Yawmi.save(); e.target.reset(); render();
+  Yawmi.save(); e.target.reset();
+  selectedOffset = (day - new Date().getDay() + 7) % 7;
+  render();
 });
 Yawmi.bindActions(render); render(); Yawmi.loadSynced(render); Yawmi.registerSW();

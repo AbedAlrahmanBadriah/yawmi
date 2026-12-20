@@ -17,28 +17,35 @@ document.getElementById('goal-form').addEventListener('submit', function (e) {
     title: document.getElementById('goal-title').value.trim(), done: false });
   Yawmi.save(); e.target.reset(); render();
 });
-var timerLeft = 25 * 60, timerId = null;
+var timerLeft = 25 * 60, timerId = null, timerEndAt = null;
 function drawTimer() {
   document.getElementById('timer-display').textContent =
     String(Math.floor(timerLeft / 60)).padStart(2,'0') + ':' + String(timerLeft % 60).padStart(2,'0');
 }
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } timerEndAt = null; }
 document.getElementById('timer-toggle').addEventListener('click', function () {
-  if (timerId) { clearInterval(timerId); timerId = null; this.textContent = 'أكمل'; return; }
-  this.textContent = 'إيقاف مؤقت';
   var btn = this;
+  if (timerId) {
+    timerLeft = Math.max(0, Math.round((timerEndAt - Date.now()) / 1000));
+    stopTimer(); drawTimer(); btn.textContent = 'أكمل'; return;
+  }
+  btn.textContent = 'إيقاف مؤقت';
+  timerEndAt = Date.now() + timerLeft * 1000;
   timerId = setInterval(function () {
-    timerLeft--; drawTimer();
-    if (timerId && timerLeft <= 0) {
-      clearInterval(timerId); timerId = null; timerLeft = 25 * 60; drawTimer();
+    timerLeft = Math.round((timerEndAt - Date.now()) / 1000);
+    if (timerLeft <= 0) {
+      stopTimer(); timerLeft = 25 * 60; drawTimer();
       btn.textContent = 'ابدأ';
       Yawmi.state.studyMinutes += 25; Yawmi.save(); render();
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       alert('خلصت جلسة التركيز. 25 دقيقة انحسبت.');
+      return;
     }
-  }, 1000);
+    drawTimer();
+  }, 500);
 });
 document.getElementById('timer-reset').addEventListener('click', function () {
-  if (timerId) { clearInterval(timerId); timerId = null; }
+  stopTimer();
   timerLeft = 25 * 60; drawTimer();
   document.getElementById('timer-toggle').textContent = 'ابدأ';
 });

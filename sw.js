@@ -1,7 +1,7 @@
-var CACHE = 'yawmi-v20';
+var CACHE = 'yawmi-v21';
 var ASSETS = ['./', 'index.html', 'pages/schedule.html', 'pages/tasks.html',
-  'pages/study.html', 'pages/notes.html', 'styles.css?v=19',
-  'js/store.js?v=12', 'js/today.js?v=12', 'js/schedule.js?v=12', 'js/tasks.js?v=12', 'js/study.js?v=12', 'js/notes.js?v=12',
+  'pages/study.html', 'pages/notes.html', 'styles.css?v=20',
+  'js/store.js?v=13', 'js/today.js?v=13', 'js/schedule.js?v=13', 'js/tasks.js?v=13', 'js/study.js?v=13', 'js/notes.js?v=13',
   'data/lectures.json', 'data/deadlines.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
@@ -17,8 +17,10 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (url.pathname.indexOf('/data/') !== -1) {
     e.respondWith(fetch(e.request).then(function (res) {
-      var clone = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, clone); });
+      if (res.ok) {
+        var clone = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(e.request, clone); });
+      }
       return res;
     }).catch(function () { return caches.match(e.request); }));
     return;

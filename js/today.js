@@ -1,10 +1,14 @@
 'use strict';
 function remaining(target, now) {
   var mins = Math.round((target - now) / 60000);
-  if (mins <= 0) return 'الآن';
+  if (mins < 0) return 'مرّ موعده';
+  if (mins === 0) return 'الآن';
+  if (mins === 1) return 'بعد دقيقة';
+  if (mins === 2) return 'بعد دقيقتين';
   if (mins < 60) return 'بعد ' + mins + ' دقيقة';
   var h = Math.floor(mins / 60), m = mins % 60;
-  if (h < 24) return 'بعد ' + h + ' ساعة' + (m ? ' و' + m + ' دقيقة' : '');
+  if (h < 24) return 'بعد ' + (h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h + ' ساعة') +
+    (m ? ' و' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m + ' دقيقة') : '');
   var d = Math.floor(h / 24);
   return 'بعد ' + d + (d === 1 ? ' يوم' : ' أيام') + (h % 24 ? ' و' + (h % 24) + ' ساعة' : '');
 }
@@ -48,12 +52,13 @@ function render() {
   }
   var upcoming = Yawmi.deadlines().filter(function (d) {
     return new Date(d.due) >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  });
+  }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
   var first = upcoming[0];
   var netDone = (S.netDone || []).length, netTotal = 17;
   var netPct = Math.round(netDone / netTotal * 100);
   var due = S.tasks.filter(function (t) { return !t.done && (!t.due || t.due <= Yawmi.todayStr()); });
-  document.getElementById('focus-cards').innerHTML =
+  var fc = document.getElementById('focus-cards'), fcScroll = fc.scrollLeft;
+  fc.innerHTML =
     '<a class="goal-card" href="pages/study.html">' +
       '<span class="pill">● قيد التقدم</span>' +
       '<div class="g-title">خطة النتووركينج</div>' +
@@ -78,6 +83,7 @@ function render() {
       '<span class="pill' + (due.length ? ' urgent' : '') + '">● مهام مستحقة</span>' +
       '<div class="g-big">' + due.length + ' <small>مهام</small></div>' +
       '<div class="g-meta">' + (due.length ? 'أقربها: ' + Yawmi.esc(due[0].title) : 'نظيف، لا شي مستحق') + '</div></a>';
+  fc.scrollLeft = fcScroll;
   var events = list.map(function (l) {
     return { time: l.start, end: l.end, title: l.name, sub: l.place, kind: 'lecture' };
   }).concat(upcoming.filter(function (d) { return d.due.slice(0,10) === Yawmi.todayStr(); })
@@ -132,7 +138,7 @@ function render() {
   var note = S.notes[S.notes.length - 1];
   document.getElementById('today-note').innerHTML = note
     ? '<div class="card"><div class="note-title" dir="auto">' + Yawmi.esc(note.title || 'بدون عنوان') + '</div>' +
-      '<div class="note-body">' + Yawmi.esc(note.body.slice(0, 140)) + '</div>' +
+      '<div class="note-body" dir="auto">' + Yawmi.esc((note.body || '').slice(0, 140)) + '</div>' +
       '<div class="note-foot"><span class="note-date">' + Yawmi.esc(note.date) + '</span></div></div>'
     : '<div class="empty">لا نوتس بعد.</div>';
 }
