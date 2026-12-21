@@ -94,6 +94,7 @@ function renderNet() {
     'أنجزت ' + finished + ' من ' + total + ' خطوات · ' + pct + '% — كل مفهوم = لاب بإيدك';
   document.getElementById('net-bar').style.width = pct + '%';
   document.getElementById('net-pct').textContent = pct + '%';
+  if (window.YawmiAnim) YawmiAnim.progress();
 }
 document.getElementById('net-plan').addEventListener('click', function (e) {
   var el = e.target.closest('[data-net]'); if (!el) return;
@@ -101,6 +102,8 @@ document.getElementById('net-plan').addEventListener('click', function (e) {
   Yawmi.state.netDone = Yawmi.state.netDone || [];
   var i = Yawmi.state.netDone.indexOf(id);
   if (i === -1) Yawmi.state.netDone.push(id); else Yawmi.state.netDone.splice(i, 1);
-  Yawmi.save(); renderNet();
+  Yawmi.save();
+  if (window.YawmiAnim) YawmiAnim.toggleFx(el, i === -1, renderNet);
+  else renderNet();
 });
 renderNet();

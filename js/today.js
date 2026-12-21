@@ -141,6 +141,7 @@ function render() {
       '<div class="note-body" dir="auto">' + Yawmi.esc((note.body || '').slice(0, 140)) + '</div>' +
       '<div class="note-foot"><span class="note-date">' + Yawmi.esc(note.date) + '</span></div></div>'
     : '<div class="empty">لا نوتس بعد.</div>';
+  if (window.YawmiAnim) YawmiAnim.progress();
 }
 Yawmi.bindActions(render); render(); Yawmi.loadSynced(render); Yawmi.loadDeadlines(render); Yawmi.registerSW();
 setInterval(render, 60000);

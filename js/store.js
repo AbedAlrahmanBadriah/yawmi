@@ -62,15 +62,19 @@ var Yawmi = (function () {
     document.addEventListener('click', function (e) {
       var el = e.target.closest('[data-toggle-tasks],[data-toggle-goals],[data-del-tasks],[data-del-goals],[data-del-notes],[data-del-lecture]');
       if (!el) return;
+      var toggleDone = null;
       [['toggle-tasks','tasks'],['toggle-goals','goals']].forEach(function (p) {
         var id = el.getAttribute('data-' + p[0]);
-        if (id) { var it = state[p[1]].find(function (x) { return x.id === id; }); if (it) it.done = !it.done; }
+        if (id) { var it = state[p[1]].find(function (x) { return x.id === id; });
+          if (it) { it.done = !it.done; toggleDone = it.done; } }
       });
       [['del-tasks','tasks'],['del-goals','goals'],['del-notes','notes'],['del-lecture','lectures']].forEach(function (p) {
         var id = el.getAttribute('data-' + p[0]);
         if (id) state[p[1]] = state[p[1]].filter(function (x) { return x.id !== id; });
       });
-      save(); render();
+      save();
+      if (toggleDone !== null && window.YawmiAnim) YawmiAnim.toggleFx(el, toggleDone, render);
+      else render();
     });
   }
   var syncedDeadlines = [];
