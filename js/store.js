@@ -171,7 +171,7 @@ var Yawmi = (function () {
     var root = document.body.dataset.root;
     var here = location.pathname;
     var idx = PAGES.findIndex(function (pg) {
-      return here.endsWith('/' + pg) || (pg === 'index.html' && /\/$/.test(here));
+      return here.endsWith('/' + pg) || here.endsWith('/' + pg.replace(/\.html$/, '')) || (pg === 'index.html' && /\/$/.test(here));
     });
     if (idx < 0) return;
     var next = dx > 0 ? idx + 1 : idx - 1;

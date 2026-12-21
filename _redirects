@@ -1,0 +1,2 @@
+# Cloudflare only (ignored by GitHub Pages): serve home at / without a redirect.
+/ /index.html 200

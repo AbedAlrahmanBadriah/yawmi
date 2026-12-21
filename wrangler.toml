@@ -5,3 +5,7 @@ compatibility_date = "2026-12-01"
 
 [assets]
 directory = "."
+# Serve .html files directly like GitHub Pages. The default pretty-URL
+# 307 redirects poison the service-worker precache with redirected
+# responses, which browsers reject for navigations (tabs stop opening).
+html_handling = "none"
