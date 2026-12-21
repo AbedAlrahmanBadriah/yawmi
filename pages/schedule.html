@@ -14,11 +14,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600&family=JetBrains+Mono:wght@400&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=26">
+<link rel="stylesheet" href="../styles.css?v=27">
 </head>
-<body data-root="../">
+<body class="page-schedule" data-root="../">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">يومي</div><div class="sub">مخططك اليومي</div></div>
+  <nav class="side-nav" aria-label="أقسام يومي"><a class="side-link" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg><span class="nav-en">Today</span><span class="nav-ar">اليوم</span></a><a class="side-link is-active" href="schedule.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="nav-en">Schedule</span><span class="nav-ar">الجدول</span></a><a class="side-link" href="tasks.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.3l1.4 1.4 2.3-2.6M3.8 11.8l1.4 1.4 2.3-2.6M4.6 17.5h.01"/></svg><span class="nav-en">Tasks</span><span class="nav-ar">المهام</span></a><a class="side-link" href="study.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 4.8 7.2 4.2 4 4.6v13.6c3.2-.4 6 .2 8 1.9 2-1.7 4.8-2.3 8-1.9V4.6c-3.2-.4-6 .2-8 1.9z"/><path d="M12 6.5v13.6"/></svg><span class="nav-en">Study</span><span class="nav-ar">الدراسة</span></a><a class="side-link" href="notes.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9L19.5 8v12.5h-13.5z"/><path d="M14.8 3.5V8.2h4.7M9 12.5h6M9 16h6"/></svg><span class="nav-en">Notes</span><span class="nav-ar">النوتات</span></a></nav>
+  <div class="side-foot">
+    <div class="side-sync"></div>
+    <div class="person"><span class="avatar" aria-hidden="true">عب</span><span class="who"><span class="name">عبد الرحمن بدرية</span><br><span class="where">القدس</span></span></div>
+  </div>
+</aside>
 <main>
-  <div>
+  <div class="page-head">
     <div class="top-row">
       <span class="hand">يوم حلو إن شاء الله</span>
       <span class="avatar" aria-hidden="true">AB</span>
@@ -28,7 +36,7 @@
     <div class="date-line" id="today-date"></div>
   </div>
 
-  <section>
+  <section class="sched-strip">
     <div class="month-line">
       <span class="month" id="month-label"></span>
       <span class="hand tilt-r">أسبوعك بنظرة</span>
@@ -36,10 +44,12 @@
     <div class="week-strip" id="week-strip" role="tablist" aria-label="أيام الأسبوع"></div>
   </section>
 
-  <section>
+  <section class="sched-day">
     <div class="section-head"><h2 id="day-heading">محاضرات اليوم</h2><span class="count-note" id="day-count"></span></div>
     <div class="timeline" id="day-schedule"></div>
   </section>
+
+  <section class="week-view" id="week-view" aria-label="الجدول الأسبوعي"></section>
 
   <form id="lecture-form" class="card form-card">
     <h2 class="form-title">محاضرة جديدة</h2>
@@ -59,9 +69,9 @@
 </main>
 <div class="tab-wrap"><nav class="tab-bar" aria-label="التنقّل"><a class="tab" href="../index.html">Today</a><a class="tab is-active" href="schedule.html">Schedule</a><a class="tab" href="tasks.html">Tasks</a><a class="tab" href="study.html">Study</a><a class="tab" href="notes.html">Notes</a></nav><button class="fab" type="button" data-focus="lec-name" aria-label="محاضرة جديدة">+</button></div>
 <script src="../js/motion.js?v=1"></script>
-<script src="../js/anim.js?v=3"></script>
+<script src="../js/anim.js?v=4"></script>
 <script src="../js/store.js?v=17"></script>
-<script src="../js/sync.js?v=1"></script>
-<script src="../js/schedule.js?v=13"></script>
+<script src="../js/sync.js?v=2"></script>
+<script src="../js/schedule.js?v=14"></script>
 </body>
 </html>

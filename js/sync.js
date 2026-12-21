@@ -254,6 +254,7 @@ var YawmiSync = (function () {
   function esc(s) { return Yawmi.esc(s); }
   function renderCard() {
     if (!cardEl) return;
+    placeCard();
     if (session) {
       cardEl.className = 'sync-line';
       cardEl.innerHTML =
@@ -296,14 +297,36 @@ var YawmiSync = (function () {
       document.getElementById('sync-up').addEventListener('click', function () { attempt(signUp); });
     }
   }
+  /* Placement: signed-in status lives in the sidebar footer on wide
+     screens (>=768px, per the approved desktop design) and at the end
+     of main on phone. The signed-out login form always stays in main,
+     right after the page header. Crossing the breakpoint moves the
+     node; behavior/data are unchanged. */
+  var wideMq = window.matchMedia ? window.matchMedia('(min-width: 768px)') : null;
+  function placeCard() {
+    if (!cardEl) return;
+    var main = document.querySelector('main');
+    var side = document.querySelector('.side-sync');
+    if (session && side && wideMq && wideMq.matches) {
+      side.appendChild(cardEl);
+      return;
+    }
+    if (!main) return;
+    if (session) main.appendChild(cardEl);
+    else if (main.children.length > 1) main.insertBefore(cardEl, main.children[1]);
+    else main.appendChild(cardEl);
+  }
   function mount() {
     var main = document.querySelector('main');
     if (!main) return;
     cardEl = document.createElement('section');
-    if (session) main.appendChild(cardEl);
-    else if (main.children.length > 1) main.insertBefore(cardEl, main.children[1]);
-    else main.appendChild(cardEl);
+    placeCard();
     renderCard();
+    if (wideMq) {
+      var onMq = function () { placeCard(); };
+      if (wideMq.addEventListener) wideMq.addEventListener('change', onMq);
+      else if (wideMq.addListener) wideMq.addListener(onMq);
+    }
     if (session) syncNow();
   }
 

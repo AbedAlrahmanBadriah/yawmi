@@ -66,52 +66,68 @@ var YawmiAnim = (function () {
     setTimeout(clean, 2000);
   }
 
-  /* ---- Tab bar: black pill springs from the previous tab to the active one.
-     Pages are separate documents, so the previous tab index is kept in
-     sessionStorage (stored on each page load, read on the next). ---- */
-  function initPill() {
-    var bar = document.querySelector('.tab-bar');
-    if (!bar || !M) return;
-    var tabs = Array.prototype.slice.call(bar.querySelectorAll('.tab'));
-    var active = bar.querySelector('.tab.is-active');
-    if (!active) return;
+  /* ---- Nav pill: black pill springs from the previous item to the
+     active one. Pages are separate documents, so the previous index is
+     kept in sessionStorage (stored on each page load, read on the next).
+     Runs for both navs: the phone tab bar (horizontal) and the desktop
+     sidebar (vertical); the hidden one's geometry is 0 and the resize
+     handler re-snaps it if the breakpoint is crossed. ---- */
+  function initPillIn(bar, itemSel, vertical) {
+    if (!bar || !M) return undefined;
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll(itemSel));
+    var active = bar.querySelector(itemSel + '.is-active');
+    if (!active) return undefined;
     var pill = document.createElement('span');
-    pill.className = 'tab-pill';
+    pill.className = vertical ? 'side-pill' : 'tab-pill';
     pill.setAttribute('aria-hidden', 'true');
     bar.insertBefore(pill, bar.firstChild);
     bar.classList.add('has-pill');
-    function geom(tab) { return { x: tab.offsetLeft, w: tab.offsetWidth }; }
+    function geom(tab) {
+      return vertical ? { p: tab.offsetTop, s: tab.offsetHeight }
+                      : { p: tab.offsetLeft, s: tab.offsetWidth };
+    }
+    function place(g) {
+      if (vertical) {
+        pill.style.height = g.s + 'px';
+        pill.style.transform = 'translateY(' + g.p + 'px)';
+      } else {
+        pill.style.width = g.s + 'px';
+        pill.style.transform = 'translateX(' + g.p + 'px)';
+      }
+    }
     var target = geom(active);
     var prevIdx = null;
     try { prevIdx = sessionStorage.getItem('yawmi_tab'); } catch (e) {}
     var activeIdx = tabs.indexOf(active);
-    try { sessionStorage.setItem('yawmi_tab', String(activeIdx)); } catch (e) {}
     var prevTab = (prevIdx !== null && +prevIdx !== activeIdx) ? tabs[+prevIdx] : null;
-    if (prevTab && !reduced) {
+    if (prevTab && !reduced && target.s > 0) {
       var from = geom(prevTab);
-      pill.style.width = from.w + 'px';
-      pill.style.transform = 'translateX(' + from.x + 'px)';
-      M.animate(pill, { x: [from.x, target.x], width: [from.w, target.w] },
-        { type: 'spring', stiffness: 320, damping: 30 });
+      place(from);
+      var kf = vertical ? { y: [from.p, target.p], height: [from.s, target.s] }
+                        : { x: [from.p, target.p], width: [from.s, target.s] };
+      M.animate(pill, kf, { type: 'spring', stiffness: 320, damping: 30 });
     } else {
-      pill.style.width = target.w + 'px';
-      pill.style.transform = 'translateX(' + target.x + 'px)';
+      place(target);
     }
     var resizeT = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeT);
-      resizeT = setTimeout(function () {
-        var g = geom(active);
-        pill.style.width = g.w + 'px';
-        pill.style.transform = 'translateX(' + g.x + 'px)';
-      }, 120);
+      resizeT = setTimeout(function () { place(geom(active)); }, 120);
     });
+    return activeIdx;
+  }
+  function initPill() {
+    var a = initPillIn(document.querySelector('.tab-bar'), '.tab', false);
+    var b = initPillIn(document.querySelector('.side-nav'), '.side-link', true);
+    var idx = a !== undefined ? a : b;
+    try { if (idx !== undefined) sessionStorage.setItem('yawmi_tab', String(idx)); } catch (e) {}
   }
 
   /* ---- Press feedback: spring scale on tap (delegated, survives re-renders) ---- */
   var PRESS = [['.fab', 0.92], ['.btn-primary', 0.97], ['.btn-ghost', 0.97],
                ['.goal-card', 0.98], ['.day-cell', 0.94], ['.tab', 0.94],
-               ['.submit-btn', 0.94], ['.restore-btn', 0.94], ['.toast-undo', 0.94]];
+               ['.submit-btn', 0.94], ['.restore-btn', 0.94], ['.toast-undo', 0.94],
+               ['.side-link', 0.98]];
   var pressed = null;
   function initPress() {
     document.addEventListener('pointerdown', function (e) {
