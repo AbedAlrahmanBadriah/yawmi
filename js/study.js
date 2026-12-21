@@ -51,34 +51,10 @@ document.getElementById('timer-reset').addEventListener('click', function () {
 });
 Yawmi.bindActions(render); render(); drawTimer(); Yawmi.registerSW();
 
-var NET_PLAN = [
-  { phase: 'الأسابيع 1–2 · الأساس', items: [
-    'حساب Skills for All + تنزيل Packet Tracer',
-    'Jeremy Days 1–12: أجهزة الشبكة، OSI/TCP-IP، Ethernet، IPv4',
-    'Subnetting كل يوم 15 دقيقة',
-    'لاب: PC + Switch + Router وخلي الـping يشتغل',
-    'Wireshark: التقط ping وDNS وHTTP واقرأهم'] },
-  { phase: 'الأسابيع 3–5 · Switching', items: [
-    'Jeremy: VLANs، Trunking، STP، EtherChannel',
-    'لاب أسبوعي: شبكة مكتب بـ3 VLANs + Router-on-a-stick',
-    'Linux: ip, ss, dig, traceroute, tcpdump'] },
-  { phase: 'الأسابيع 6–8 · Routing والخدمات', items: [
-    'Jeremy: Static routing، OSPF، DHCP، DNS، NAT، ACLs',
-    'لاب: شبكتين بـOSPF + NAT + ACL',
-    'مشروع: أداة ping/port scanner بـC أو Python'] },
-  { phase: 'الأسابيع 9–10 · أمان ولاسلكي وIPv6', items: [
-    'Jeremy: أمان الشبكات، Wireless، IPv6',
-    'Wireshark أعمق: TCP handshake وTLS وDNS',
-    'ابدأ Python for Network Engineers (Kirk Byers)'] },
-  { phase: 'الأسابيع 11–12 · أتمتة ومشروع ختامي', items: [
-    'Cisco DevNet Sandbox: لابات أتمتة',
-    'Mega Lab تبع Jeremy: شبكة كاملة من الصفر',
-    'وثّق المشروع على GitHub والبورتفوليو'] }
-];
 function renderNet() {
   var done = Yawmi.state.netDone || [];
   var total = 0, finished = 0, html = '';
-  NET_PLAN.forEach(function (ph, pi) {
+  Yawmi.NET_PLAN.forEach(function (ph, pi) {
     html += '<div class="net-phase">' + Yawmi.esc(ph.phase) + '</div>';
     ph.items.forEach(function (item, ii) {
       var id = pi + '-' + ii; total++;

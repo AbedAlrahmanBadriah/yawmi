@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600&family=JetBrains+Mono:wght@400&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=27">
+<link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body class="page-today" data-root="">
 <aside class="sidebar">
@@ -52,11 +52,33 @@
   <section class="sec-tasks">
     <div class="section-head"><h2>مهام اليوم</h2><span class="count-note" id="tasks-count"></span></div>
     <div id="today-tasks"></div>
+    <form class="today-quick-add" id="today-task-form">
+      <input type="text" id="today-task-title" placeholder="مهمة سريعة لليوم…" aria-label="مهمة سريعة" autocomplete="off">
+      <button type="submit">إضافة</button>
+    </form>
   </section>
 
   <section class="sec-deadlines">
     <div class="section-head"><h2>تسليمات وامتحانات</h2><span class="count-note">DEADLINES</span></div>
     <div class="stack" id="today-deadlines"></div>
+  </section>
+
+  <section class="sec-plan" aria-label="خطة النتووركينج">
+    <div class="card plan-card" id="today-net-card">
+      <button class="plan-head" id="today-net-toggle" type="button" aria-expanded="false" aria-controls="today-net-body">
+        <span class="net-head plan-titles">
+          <span class="plan-title">خطة النتووركينج <span class="plan-ccna">CCNA</span></span>
+          <span class="meta" id="today-net-progress"></span>
+        </span>
+        <span class="net-pct" id="today-net-pct">0%</span>
+        <span class="plan-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+      <div class="progress"><div id="today-net-bar" style="width:0%"></div></div>
+      <div class="next-step" id="today-net-next"></div>
+      <div class="plan-body" id="today-net-body" hidden>
+        <div id="today-net-plan"></div>
+      </div>
+    </div>
   </section>
 
   <section class="sec-goals">
@@ -73,8 +95,8 @@
 <div class="tab-wrap"><nav class="tab-bar" aria-label="التنقّل"><a class="tab is-active" href="index.html">Today</a><a class="tab" href="pages/schedule.html">Schedule</a><a class="tab" href="pages/tasks.html">Tasks</a><a class="tab" href="pages/study.html">Study</a><a class="tab" href="pages/notes.html">Notes</a></nav><a class="fab" href="pages/tasks.html" aria-label="مهمة جديدة">+</a></div>
 <script src="js/motion.js?v=1"></script>
 <script src="js/anim.js?v=4"></script>
-<script src="js/store.js?v=17"></script>
+<script src="js/store.js?v=18"></script>
 <script src="js/sync.js?v=2"></script>
-<script src="js/today.js?v=15"></script>
+<script src="js/today.js?v=16"></script>
 </body>
 </html>

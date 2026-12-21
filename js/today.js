@@ -1,5 +1,11 @@
 'use strict';
 var showSubmitted = false;
+var showAllDeadlines = false;
+/* Wide screens (desktop/iPad) get the one-screen dashboard: deadlines
+   collapse to nearest 2 + expander, networking plan card beside tasks.
+   Phone rendering below is byte-for-byte the pre-dashboard behavior. */
+var wideMq = window.matchMedia ? window.matchMedia('(min-width: 768px)') : null;
+function isWide() { return !!(wideMq && wideMq.matches); }
 function remaining(target, now) {
   var mins = Math.round((target - now) / 60000);
   if (mins < 0) return 'مرّ موعده';
@@ -123,32 +129,70 @@ function render() {
     ? goals.slice(0, 3).map(function (g) { return Yawmi.taskCard(g, 'goals'); }).join('')
     : '<div class="empty">لا أهداف مفتوحة.</div>';
   var submittedList = Yawmi.submittedDeadlines();
-  document.getElementById('today-deadlines').innerHTML = (upcoming.length
-    ? upcoming.slice(0, 4).map(function (d) {
-        var dueD = new Date(d.due);
-        var days = Math.round((new Date(dueD.getFullYear(), dueD.getMonth(), dueD.getDate()) -
-          new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-        var when = days === 0 ? 'اليوم' : days === 1 ? 'بكرة' : 'بعد ' + days + ' أيام';
-        return '<div class="deadline-row"><span class="icon-tile" aria-hidden="true">!</span>' +
-          '<div class="ev-main"><div class="ev-title" dir="auto">' + Yawmi.esc(d.title) + '</div>' +
-          '<div class="ev-meta">' + (d.kind === 'exam' ? 'امتحان' : 'تسليم') +
-          ' · <span class="mono" dir="ltr">' + Yawmi.esc(d.due.slice(5,10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</span></div>' +
-          '<button class="submit-btn" data-submit-deadline="' + Yawmi.esc(Yawmi.deadlineId(d)) + '">✓ تم التسليم</button></div>' +
-          '<div class="when"><div class="day-word' + (days <= 1 ? ' urgent' : '') + '">' + when + '</div>' +
-          '<div class="countdown">' + remaining(dueD, now) + '</div></div></div>';
-      }).join('')
-    : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>')
-    + (submittedList.length
-      ? '<button class="submitted-line" data-toggle-submitted aria-expanded="' + showSubmitted + '">' +
-        '✓ تم تسليمها · ' + submittedList.length +
-        '<span class="chev' + (showSubmitted ? ' open' : '') + '" aria-hidden="true">‹</span></button>' +
-        (showSubmitted
-          ? submittedList.map(function (d) {
-              return '<div class="submitted-row"><span class="s-title" dir="auto">' + Yawmi.esc(d.title) + '</span>' +
-                '<button class="restore-btn" data-restore-deadline="' + Yawmi.esc(Yawmi.deadlineId(d)) + '">استرجاع</button></div>';
-            }).join('')
-          : '')
-      : '');
+  function deadlineDays(d) {
+    var dueD = new Date(d.due);
+    return Math.round((new Date(dueD.getFullYear(), dueD.getMonth(), dueD.getDate()) -
+      new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  }
+  function deadlineWhen(days) {
+    return days === 0 ? 'اليوم' : days === 1 ? 'بكرة' : 'بعد ' + days + ' أيام';
+  }
+  function submittedLine() {
+    return '<button class="submitted-line" data-toggle-submitted aria-expanded="' + showSubmitted + '">' +
+      '✓ تم تسليمها · ' + submittedList.length +
+      '<span class="chev' + (showSubmitted ? ' open' : '') + '" aria-hidden="true">‹</span></button>';
+  }
+  function submittedRows() {
+    return showSubmitted
+      ? submittedList.map(function (d) {
+          return '<div class="submitted-row"><span class="s-title" dir="auto">' + Yawmi.esc(d.title) + '</span>' +
+            '<button class="restore-btn" data-restore-deadline="' + Yawmi.esc(Yawmi.deadlineId(d)) + '">استرجاع</button></div>';
+        }).join('')
+      : '';
+  }
+  if (isWide()) {
+    /* Dashboard: nearest 2 unsubmitted + «وN كمان» expander for the rest;
+       submitted line + expander share the card footer (approved preview). */
+    var rest = upcoming.length - 2;
+    var shown = showAllDeadlines ? upcoming : upcoming.slice(0, 2);
+    var wideHtml = upcoming.length
+      ? shown.map(function (d) {
+          var days = deadlineDays(d);
+          return '<div class="dl-row"><div class="dl-text">' +
+            '<div class="dl-title" dir="auto">' + Yawmi.esc(d.title) + '</div>' +
+            '<div class="dl-sub"><span>' + (d.kind === 'exam' ? 'امتحان' : 'تسليم') +
+            ' <span class="mono" dir="ltr">' + Yawmi.esc(d.due.slice(5,10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</span></span>' +
+            '<span' + (days <= 1 ? ' class="soon"' : '') + '>' + deadlineWhen(days) +
+            ' · ' + remaining(new Date(d.due), now) + '</span></div></div>' +
+            '<button class="submit-btn" data-submit-deadline="' + Yawmi.esc(Yawmi.deadlineId(d)) + '">✓ تم التسليم</button></div>';
+        }).join('')
+      : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>';
+    var footer = (submittedList.length ? submittedLine() : '') +
+      (rest > 0
+        ? '<button class="dl-expander" data-toggle-deadlines-more aria-expanded="' + showAllDeadlines + '">' +
+          (showAllDeadlines ? 'إخفاء' : 'و' + rest + ' كمان ⌄') + '</button>'
+        : '');
+    document.getElementById('today-deadlines').innerHTML = wideHtml +
+      (footer ? '<div class="dl-footer">' + footer + '</div>' : '') +
+      (submittedList.length ? submittedRows() : '');
+  } else {
+    document.getElementById('today-deadlines').innerHTML = (upcoming.length
+      ? upcoming.slice(0, 4).map(function (d) {
+          var dueD = new Date(d.due);
+          var days = deadlineDays(d);
+          var when = deadlineWhen(days);
+          return '<div class="deadline-row"><span class="icon-tile" aria-hidden="true">!</span>' +
+            '<div class="ev-main"><div class="ev-title" dir="auto">' + Yawmi.esc(d.title) + '</div>' +
+            '<div class="ev-meta">' + (d.kind === 'exam' ? 'امتحان' : 'تسليم') +
+            ' · <span class="mono" dir="ltr">' + Yawmi.esc(d.due.slice(5,10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</span></div>' +
+            '<button class="submit-btn" data-submit-deadline="' + Yawmi.esc(Yawmi.deadlineId(d)) + '">✓ تم التسليم</button></div>' +
+            '<div class="when"><div class="day-word' + (days <= 1 ? ' urgent' : '') + '">' + when + '</div>' +
+            '<div class="countdown">' + remaining(dueD, now) + '</div></div></div>';
+        }).join('')
+      : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>')
+      + (submittedList.length ? submittedLine() + submittedRows() : '');
+  }
+  renderTodayNet();
   var note = S.notes[S.notes.length - 1];
   document.getElementById('today-note').innerHTML = note
     ? '<div class="card"><div class="note-title" dir="auto">' + Yawmi.esc(note.title || 'بدون عنوان') + '</div>' +
@@ -157,6 +201,73 @@ function render() {
     : '<div class="empty">لا نوتس بعد.</div>';
   if (window.YawmiAnim) YawmiAnim.progress();
 }
+/* Networking plan card (desktop/iPad Today only; section is display:none
+   on phone). Same plan data, step ids, collapsible behavior and shared
+   yawmi_net_open state as the Study page card. */
+function renderTodayNet() {
+  var done = Yawmi.state.netDone || [];
+  var total = 0, finished = 0, html = '', next = null, nextPhase = '';
+  Yawmi.NET_PLAN.forEach(function (ph, pi) {
+    html += '<div class="net-phase">' + Yawmi.esc(ph.phase) + '</div>';
+    ph.items.forEach(function (item, ii) {
+      var id = pi + '-' + ii; total++;
+      var isDone = done.indexOf(id) !== -1; if (isDone) finished++;
+      if (!isDone && !next) { next = item; nextPhase = ph.phase; }
+      html += '<div class="task' + (isDone ? ' is-done' : '') + '">' +
+        '<button class="check" data-net="' + id + '" aria-label="إنجاز">' + (isDone ? '✓' : '') + '</button>' +
+        '<div class="task-main"><div class="title" dir="auto">' + Yawmi.esc(item) + '</div></div></div>';
+    });
+  });
+  var pct = total ? Math.round(finished / total * 100) : 0;
+  document.getElementById('today-net-plan').innerHTML = html;
+  document.getElementById('today-net-progress').textContent =
+    'أنجزت ' + finished + ' من ' + total + ' خطوات';
+  document.getElementById('today-net-pct').textContent = pct + '%';
+  document.getElementById('today-net-bar').style.width = pct + '%';
+  document.getElementById('today-net-next').innerHTML = next
+    ? '<span class="ns-label">الخطوة الجاية</span>' +
+      '<span class="ns-title" dir="auto">' + Yawmi.esc(next) +
+      '<span class="ns-sub">' + Yawmi.esc(nextPhase) + '</span></span>'
+    : '<span class="ns-label">✓</span>' +
+      '<span class="ns-title">خلصت الخطة كلها' +
+      '<span class="ns-sub">' + total + ' من ' + total + ' — وقت المراجعة والمشروع</span></span>';
+}
+var todayNetOpen = false;
+try { todayNetOpen = localStorage.getItem('yawmi_net_open') === '1'; } catch (e) {}
+function applyTodayNetOpen(animate) {
+  var card = document.getElementById('today-net-card');
+  var body = document.getElementById('today-net-body');
+  card.classList.toggle('is-open', todayNetOpen);
+  document.getElementById('today-net-toggle').setAttribute('aria-expanded', String(todayNetOpen));
+  if (animate && window.YawmiAnim) YawmiAnim.collapse(body, todayNetOpen);
+  else body.hidden = !todayNetOpen;
+}
+document.getElementById('today-net-toggle').addEventListener('click', function () {
+  todayNetOpen = !todayNetOpen;
+  try { localStorage.setItem('yawmi_net_open', todayNetOpen ? '1' : '0'); } catch (e) {}
+  if (window.YawmiSync) YawmiSync.markDirty();
+  applyTodayNetOpen(true);
+});
+document.getElementById('today-net-plan').addEventListener('click', function (e) {
+  var el = e.target.closest('[data-net]'); if (!el) return;
+  var id = el.getAttribute('data-net');
+  Yawmi.state.netDone = Yawmi.state.netDone || [];
+  var i = Yawmi.state.netDone.indexOf(id);
+  if (i === -1) Yawmi.state.netDone.push(id); else Yawmi.state.netDone.splice(i, 1);
+  Yawmi.save();
+  if (window.YawmiAnim) YawmiAnim.toggleFx(el, i === -1, render);
+  else render();
+});
+/* Desktop quick-add: task due today (form is display:none on phone). */
+document.getElementById('today-task-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var title = document.getElementById('today-task-title').value.trim();
+  if (!title) return;
+  Yawmi.state.tasks.push({ id: Yawmi.uid(), title: title, due: Yawmi.todayStr(), done: false });
+  Yawmi.save(); e.target.reset(); render();
+});
+if (wideMq && wideMq.addEventListener) wideMq.addEventListener('change', render);
+
 /* تم التسليم: mark submitted (phone-local overlay), toast with undo.
    The persistent "تم تسليمها" line above is the later restore path. */
 var toastEl = null, toastTimer = null;
@@ -193,6 +304,11 @@ document.addEventListener('click', function (e) {
     render();
     return;
   }
+  if (e.target.closest('[data-toggle-deadlines-more]')) {
+    showAllDeadlines = !showAllDeadlines;
+    render();
+    return;
+  }
   var btn = e.target.closest('[data-submit-deadline]');
   if (!btn) return;
   var id = btn.getAttribute('data-submit-deadline');
@@ -200,11 +316,12 @@ document.addEventListener('click', function (e) {
   if (!d) return;
   Yawmi.markSubmitted(d);
   showToast(d.title, id);
-  var row = btn.closest('.deadline-row');
+  var row = btn.closest('.deadline-row, .dl-row');
   if (row && window.YawmiAnim && YawmiAnim.enabled) {
     YawmiAnim.collapse(row, false);
     setTimeout(render, 460);
   } else render();
 });
+applyTodayNetOpen(false);
 Yawmi.bindActions(render); render(); Yawmi.loadSynced(render); Yawmi.loadDeadlines(render); Yawmi.registerSW();
 setInterval(render, 60000);

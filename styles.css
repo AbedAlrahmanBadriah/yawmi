@@ -409,3 +409,103 @@ textarea{resize:vertical;line-height:1.7}
 @media (min-width:768px){
   .sec-goals .quick-add{background:var(--paper);box-shadow:none}
 }
+
+/* ===== Today one-screen dashboard (2026-12-21, approved preview) =====
+   Desktop/iPad Today only: compact one-row head, hero + nearest-2
+   deadlines with expander, tasks beside the networking plan card,
+   timeline as a compact strip; focus/goals/last-note hidden here
+   (still on phone Today and their own pages). Phone (<768px) rules
+   above are untouched; plan section + quick-add are display:none. */
+.sec-plan{display:none}
+.today-quick-add{display:none}
+
+@media (min-width:768px){
+  .page-today main{padding:18px 30px 16px;gap:12px}
+
+  /* Compact one-row head: greeting + name on one baseline, date under
+     the name, handwritten note at the far side, subtitle dropped. */
+  .page-today .page-head{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"greet name hand" ". date hand";align-items:baseline;column-gap:12px;margin-bottom:2px}
+  .page-today .page-head .top-row{grid-area:hand;position:static;align-self:center;margin:0}
+  .page-today .greeting{grid-area:greet;font-size:1rem}
+  .page-today .name-hero{grid-area:name;font-size:2rem;line-height:1.2}
+  .page-today .subtitle{display:none}
+  .page-today .date-line{grid-area:date;margin-top:1px;font-size:.86rem}
+  .page-today .page-head .hand{font-size:1.12rem;white-space:nowrap}
+
+  .page-today .sec-focus,.page-today .sec-goals,.page-today .sec-note{display:none}
+  .page-today .sec-plan{display:block;grid-column:span 7;order:4;min-width:0}
+  .page-today .sec-timeline{order:5}
+
+  /* Hero: compact, progress + foot anchored to the card bottom so it
+     never stretches tall and empty beside the deadlines card. */
+  .page-today .hero{padding:18px 20px;display:flex;flex-direction:column;min-height:238px}
+  .page-today .hero .hero-name{font-size:1.66rem;margin-top:9px}
+  .page-today .hero .hero-count{font-size:1.24rem;margin-top:10px}
+  .page-today .hero .progress{margin-top:auto}
+  .page-today .hero-foot{margin-top:0;padding-top:8px}
+
+  .page-today .sec-deadlines,.page-today .sec-tasks{padding:18px 20px;display:flex;flex-direction:column;min-height:238px}
+  .page-today .sec-deadlines .section-head,.page-today .sec-tasks .section-head,.page-today .sec-timeline .section-head{margin:0 2px 7px}
+
+  /* Deadlines: hairline rows, nearest 2 + expander footer. */
+  .sec-deadlines .stack{gap:0}
+  .dl-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+  .dl-row:first-child{border-top:0;padding-top:2px}
+  .dl-text{flex:1;min-width:0}
+  .dl-title{font-family:var(--font-he);font-weight:600;font-size:.98rem;line-height:1.5;overflow-wrap:anywhere}
+  .dl-sub{color:var(--ink-3);font-size:.84rem;display:flex;gap:8px;flex-wrap:wrap;margin-top:1px}
+  .dl-sub .soon{color:var(--danger);font-weight:600}
+  .dl-row .submit-btn{flex:none;margin-top:0}
+  .dl-footer{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .dl-footer .submitted-line{width:auto;padding:4px 2px}
+  .dl-expander{border:none;background:var(--sage-tint);color:var(--sage-deep);border-radius:99px;padding:7px 15px;font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .25s ease,color .25s ease}
+  .dl-expander:hover{background:var(--sage-deep);color:#F7F5EE}
+
+  /* Tasks: capped list scrolls inside the card, quick-add pinned below. */
+  .page-today #today-tasks{max-height:124px;overflow-y:auto;min-height:0}
+  .page-today .sec-tasks .task{padding:8px 2px}
+  .today-quick-add{display:flex;gap:9px;margin-top:auto;padding-top:12px}
+  .today-quick-add input{flex:1;min-width:0;height:40px;margin-top:0;border-radius:99px;padding:0 18px;font-size:.92rem}
+  .today-quick-add button{flex:none;height:40px;border:none;border-radius:99px;padding:0 20px;background:var(--ink);color:#F7F5EE;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+
+  /* Networking plan card: collapsed header + next-step box, tap expands
+     the same steps as Study (shared yawmi_net_open state). */
+  .sec-plan .plan-card{height:100%;min-height:238px;display:flex;flex-direction:column;padding:20px}
+  .sec-plan .plan-head{align-items:center;gap:16px}
+  .sec-plan .plan-titles{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+  .plan-title{font-size:1.18rem;font-weight:700;line-height:1.4}
+  .plan-title .plan-ccna{font-size:.85em;color:var(--sage-deep)}
+  .sec-plan .net-pct{font-size:1.35rem;font-weight:700;color:var(--sage-deep)}
+  .sec-plan .progress{margin-top:14px}
+  .next-step{margin-top:14px;padding:14px 16px;border-radius:16px;flex:1;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .next-step .ns-label{font-size:.8rem;font-weight:700;color:var(--sage);white-space:nowrap}
+  .next-step .ns-title{font-weight:600;font-size:.96rem;flex:1;min-width:180px;line-height:1.55}
+  .next-step .ns-sub{display:block;color:var(--ink-3);font-size:.84rem;font-weight:400;margin-top:2px}
+  .sec-plan .plan-card.is-open .next-step{display:none}
+  .sec-plan .plan-body{max-height:340px;overflow-y:auto;min-height:0}
+
+  /* Timeline: compact 4-column strip, time above title, no icon tiles;
+     the NOW row is dropped here (current event title turns sage). */
+  .page-today .sec-timeline{padding:14px 20px 12px;min-height:148px}
+  .sec-timeline .timeline{grid-template-columns:repeat(4,1fr);gap:0 22px;max-height:104px;overflow-y:auto}
+  .sec-timeline .tl-row{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-top:1px solid var(--line)}
+  .sec-timeline .tl-time{padding-top:0;text-align:start;font-size:.86rem;font-weight:700;color:var(--ink-2)}
+  .sec-timeline .event-card{padding:0;border-top:0}
+  .sec-timeline .event-card .icon-tile,.sec-timeline .event-card .chev{display:none}
+  .sec-timeline .event-card.is-now{background:transparent;padding-inline:0}
+  .sec-timeline .event-card.is-now .ev-title{color:var(--sage-deep)}
+  .sec-timeline .now-row{display:none}
+}
+
+/* iPad: hero/plan/timeline full width, deadlines beside tasks,
+   timeline strip 2 columns; may scroll slightly (approved). */
+@media (min-width:768px) and (max-width:1100px){
+  .page-today main{padding:28px 26px 34px}
+  .page-today .name-hero{font-size:1.9rem}
+  .page-today .hero{grid-column:span 2}
+  .page-today .sec-deadlines{grid-column:span 1}
+  .page-today .sec-tasks{grid-column:span 1}
+  .page-today .sec-plan{grid-column:span 2}
+  .page-today .sec-timeline{grid-column:span 2}
+  .sec-timeline .timeline{grid-template-columns:1fr 1fr;max-height:none}
+}
