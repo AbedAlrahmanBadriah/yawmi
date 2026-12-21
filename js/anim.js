@@ -137,8 +137,44 @@ var YawmiAnim = (function () {
     document.addEventListener('pointercancel', release, { passive: true });
   }
 
+  /* ---- Collapsible card body: calm height+opacity spring.
+     Rapid re-taps stop the running spring and resume from the
+     current height; without Motion/reduced-motion it is instant. ---- */
+  var collapseState = new WeakMap();
+  function collapse(el, open) {
+    if (!el) return;
+    var prev = collapseState.get(el);
+    if (prev && prev.controls && prev.controls.stop) prev.controls.stop();
+    if (!ok) {
+      el.hidden = !open;
+      el.style.height = ''; el.style.opacity = ''; el.style.overflow = '';
+      collapseState.delete(el);
+      return;
+    }
+    var from = el.hidden ? 0 : el.offsetHeight;
+    if (open) el.hidden = false;
+    var to = open ? el.scrollHeight : 0;
+    el.style.overflow = 'hidden';
+    el.style.height = from + 'px';
+    var token = {};
+    var controls = M.animate(el,
+      { height: [from + 'px', to + 'px'], opacity: open ? [0, 1] : [1, 0] },
+      { type: 'spring', stiffness: 170, damping: 28 });
+    collapseState.set(el, { controls: controls, token: token });
+    function settle() {
+      var cur = collapseState.get(el);
+      if (!cur || cur.token !== token) return; /* superseded by a newer toggle */
+      collapseState.delete(el);
+      el.style.height = ''; el.style.opacity = ''; el.style.overflow = '';
+      if (!open) el.hidden = true;
+    }
+    if (controls && controls.finished) controls.finished.then(settle).catch(settle);
+    else settle();
+    setTimeout(settle, 1200); /* safety: never leave a fixed height behind */
+  }
+
   if (M) initPill();
   if (ok) { entrance(); initPress(); }
 
-  return { progress: progress, toggleFx: toggleFx, enabled: ok };
+  return { progress: progress, toggleFx: toggleFx, collapse: collapse, enabled: ok };
 })();

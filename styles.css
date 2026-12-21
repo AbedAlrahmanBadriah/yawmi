@@ -154,6 +154,17 @@ textarea{resize:vertical;line-height:1.7}
 .net-phase{font-size:.92rem;font-weight:700;color:var(--sage-deep);margin:22px 2px 4px}
 .net-phase:first-child{margin-top:8px}
 
+/* Ghost button on the dark hero card: ivory text/border (light-bg uses keep --ink) */
+.hero .btn-ghost{color:#F7F5EE;border-color:rgba(247,245,238,.55);background:rgba(247,245,238,.06)}
+
+/* Collapsible plan card: header (progress + chevron) always visible,
+   phases/steps expand on tap (height spring in js/anim.js) */
+.plan-head{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;padding:0;text-align:start;color:inherit}
+.plan-head .net-head{flex:1;min-width:0}
+.plan-chev{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sage-tint);color:var(--sage-deep);display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.plan-chev svg{width:16px;height:16px;display:block}
+.plan-card.is-open .plan-chev{transform:rotate(180deg)}
+
 .note-title{font-weight:700;font-size:1.02rem;line-height:1.6}
 .note-body{color:var(--ink-2);line-height:1.85;margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .note-foot{display:flex;justify-content:space-between;align-items:center;margin-top:13px}

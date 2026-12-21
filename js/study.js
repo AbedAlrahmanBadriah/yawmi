@@ -107,3 +107,22 @@ document.getElementById('net-plan').addEventListener('click', function (e) {
   else renderNet();
 });
 renderNet();
+
+/* Networking plan collapses into its card header (progress + chevron);
+   tap expands phases/steps. UI state only — separate key, yawmi_v1 untouched. */
+var netOpen = false;
+try { netOpen = localStorage.getItem('yawmi_net_open') === '1'; } catch (e) {}
+function applyNetOpen(animate) {
+  var card = document.getElementById('net-card');
+  var body = document.getElementById('net-body');
+  card.classList.toggle('is-open', netOpen);
+  document.getElementById('net-toggle').setAttribute('aria-expanded', String(netOpen));
+  if (animate && window.YawmiAnim) YawmiAnim.collapse(body, netOpen);
+  else body.hidden = !netOpen;
+}
+document.getElementById('net-toggle').addEventListener('click', function () {
+  netOpen = !netOpen;
+  try { localStorage.setItem('yawmi_net_open', netOpen ? '1' : '0'); } catch (e) {}
+  applyNetOpen(true);
+});
+applyNetOpen(false);
