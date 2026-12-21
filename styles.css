@@ -178,6 +178,17 @@ textarea{resize:vertical;line-height:1.7}
 .deadline-row .when{text-align:end;flex:none}
 .deadline-row .when .day-word{font-weight:700;font-size:.9rem}
 .deadline-row .when .day-word.urgent{color:var(--danger)}
+.submit-btn{margin-top:9px;border:none;background:var(--sage-tint);color:var(--sage-deep);border-radius:99px;padding:7px 14px;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.submitted-line{display:flex;align-items:center;gap:6px;width:100%;border:none;background:transparent;color:var(--ink-3);font-family:inherit;font-size:.85rem;font-weight:600;padding:4px 6px;cursor:pointer;text-align:start}
+.submitted-line .chev{display:inline-block;transition:transform .25s ease}
+.submitted-line .chev.open{transform:rotate(-90deg)}
+.submitted-row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);color:var(--ink-3);font-size:.88rem}
+.submitted-row .s-title{flex:1;min-width:0;overflow-wrap:anywhere;text-decoration:line-through;text-decoration-thickness:1px}
+.restore-btn{flex:none;border:1.5px solid var(--line);background:transparent;color:var(--sage-deep);border-radius:99px;padding:5px 12px;font-family:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.toast{position:fixed;z-index:60;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);border-radius:16px;padding:13px 16px;box-shadow:0 16px 40px rgba(28,27,24,.3);font-size:.9rem;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.5,1)}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast .toast-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast-undo{flex:none;border:none;background:transparent;color:#C9D6B8;font-family:inherit;font-size:.9rem;font-weight:700;padding:4px 2px;cursor:pointer}
 
 .tab-wrap{position:fixed;z-index:50;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:528px;margin:0 auto;display:flex;gap:10px;align-items:stretch}
 .tab-bar{position:relative;flex:1;display:flex;gap:4px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:99px;padding:6px;box-shadow:0 16px 40px rgba(28,27,24,.16)}

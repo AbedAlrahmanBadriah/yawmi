@@ -1,4 +1,5 @@
 'use strict';
+var showSubmitted = false;
 function remaining(target, now) {
   var mins = Math.round((target - now) / 60000);
   if (mins < 0) return 'مرّ موعده';
@@ -121,7 +122,8 @@ function render() {
   document.getElementById('today-goals').innerHTML = goals.length
     ? goals.slice(0, 3).map(function (g) { return Yawmi.taskCard(g, 'goals'); }).join('')
     : '<div class="empty">لا أهداف مفتوحة.</div>';
-  document.getElementById('today-deadlines').innerHTML = upcoming.length
+  var submittedList = Yawmi.submittedDeadlines();
+  document.getElementById('today-deadlines').innerHTML = (upcoming.length
     ? upcoming.slice(0, 4).map(function (d) {
         var dueD = new Date(d.due);
         var days = Math.round((new Date(dueD.getFullYear(), dueD.getMonth(), dueD.getDate()) -
@@ -130,11 +132,23 @@ function render() {
         return '<div class="deadline-row"><span class="icon-tile" aria-hidden="true">!</span>' +
           '<div class="ev-main"><div class="ev-title" dir="auto">' + Yawmi.esc(d.title) + '</div>' +
           '<div class="ev-meta">' + (d.kind === 'exam' ? 'امتحان' : 'تسليم') +
-          ' · <span class="mono" dir="ltr">' + Yawmi.esc(d.due.slice(5,10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</span></div></div>' +
+          ' · <span class="mono" dir="ltr">' + Yawmi.esc(d.due.slice(5,10)) + ' ' + Yawmi.esc(d.due.slice(11)) + '</span></div>' +
+          '<button class="submit-btn" data-submit-deadline="' + Yawmi.esc(Yawmi.deadlineId(d)) + '">✓ تم التسليم</button></div>' +
           '<div class="when"><div class="day-word' + (days <= 1 ? ' urgent' : '') + '">' + when + '</div>' +
           '<div class="countdown">' + remaining(dueD, now) + '</div></div></div>';
       }).join('')
-    : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>';
+    : '<div class="empty">لا تسليمات أو امتحانات قادمة بالكالندر.</div>')
+    + (submittedList.length
+      ? '<button class="submitted-line" data-toggle-submitted aria-expanded="' + showSubmitted + '">' +
+        '✓ تم تسليمها · ' + submittedList.length +
+        '<span class="chev' + (showSubmitted ? ' open' : '') + '" aria-hidden="true">‹</span></button>' +
+        (showSubmitted
+          ? submittedList.map(function (d) {
+              return '<div class="submitted-row"><span class="s-title" dir="auto">' + Yawmi.esc(d.title) + '</span>' +
+                '<button class="restore-btn" data-restore-deadline="' + Yawmi.esc(Yawmi.deadlineId(d)) + '">استرجاع</button></div>';
+            }).join('')
+          : '')
+      : '');
   var note = S.notes[S.notes.length - 1];
   document.getElementById('today-note').innerHTML = note
     ? '<div class="card"><div class="note-title" dir="auto">' + Yawmi.esc(note.title || 'بدون عنوان') + '</div>' +
@@ -143,5 +157,54 @@ function render() {
     : '<div class="empty">لا نوتس بعد.</div>';
   if (window.YawmiAnim) YawmiAnim.progress();
 }
+/* تم التسليم: mark submitted (phone-local overlay), toast with undo.
+   The persistent "تم تسليمها" line above is the later restore path. */
+var toastEl = null, toastTimer = null;
+function showToast(title, id) {
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.className = 'toast';
+    document.body.appendChild(toastEl);
+  }
+  toastEl.innerHTML = '<span class="toast-text">تم تسليم <span dir="auto">' + Yawmi.esc(title) + '</span></span>' +
+    '<button class="toast-undo" data-undo-submit="' + Yawmi.esc(id) + '">تراجع</button>';
+  toastEl.classList.remove('show');
+  void toastEl.offsetWidth;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 6000);
+}
+document.addEventListener('click', function (e) {
+  var undo = e.target.closest('[data-undo-submit]');
+  if (undo) {
+    Yawmi.unmarkSubmitted(undo.getAttribute('data-undo-submit'));
+    if (toastEl) toastEl.classList.remove('show');
+    render();
+    return;
+  }
+  var restore = e.target.closest('[data-restore-deadline]');
+  if (restore) {
+    Yawmi.unmarkSubmitted(restore.getAttribute('data-restore-deadline'));
+    render();
+    return;
+  }
+  if (e.target.closest('[data-toggle-submitted]')) {
+    showSubmitted = !showSubmitted;
+    render();
+    return;
+  }
+  var btn = e.target.closest('[data-submit-deadline]');
+  if (!btn) return;
+  var id = btn.getAttribute('data-submit-deadline');
+  var d = Yawmi.deadlines().filter(function (x) { return Yawmi.deadlineId(x) === id; })[0];
+  if (!d) return;
+  Yawmi.markSubmitted(d);
+  showToast(d.title, id);
+  var row = btn.closest('.deadline-row');
+  if (row && window.YawmiAnim && YawmiAnim.enabled) {
+    YawmiAnim.collapse(row, false);
+    setTimeout(render, 460);
+  } else render();
+});
 Yawmi.bindActions(render); render(); Yawmi.loadSynced(render); Yawmi.loadDeadlines(render); Yawmi.registerSW();
 setInterval(render, 60000);

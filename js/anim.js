@@ -110,7 +110,8 @@ var YawmiAnim = (function () {
 
   /* ---- Press feedback: spring scale on tap (delegated, survives re-renders) ---- */
   var PRESS = [['.fab', 0.92], ['.btn-primary', 0.97], ['.btn-ghost', 0.97],
-               ['.goal-card', 0.98], ['.day-cell', 0.94], ['.tab', 0.94]];
+               ['.goal-card', 0.98], ['.day-cell', 0.94], ['.tab', 0.94],
+               ['.submit-btn', 0.94], ['.restore-btn', 0.94], ['.toast-undo', 0.94]];
   var pressed = null;
   function initPress() {
     document.addEventListener('pointerdown', function (e) {

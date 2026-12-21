@@ -101,8 +101,10 @@ function render(lectures, deadlines){
   } else {
     document.getElementById('name').textContent = 'ما في محاضرات قريبة';
   }
+  var submitted = {};
+  try { submitted = JSON.parse(localStorage.getItem('yawmi_submitted')) || {}; } catch (e) {}
   var ds = deadlines.map(function(d){ return { d: d, due: new Date(d.due) }; })
-    .filter(function(x){ return x.due > now; })
+    .filter(function(x){ return x.due > now && !submitted[x.d.title + '|' + x.d.due]; })
     .sort(function(a,b){ return a.due - b.due; });
   if (ds[0]){
     document.getElementById('deadline').hidden = false;

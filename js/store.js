@@ -78,7 +78,39 @@ var Yawmi = (function () {
     });
   }
   var syncedDeadlines = [];
-  function deadlines() { return syncedDeadlines; }
+  /* Submitted overlay: phone-local marks over calendar deadlines.
+     Separate key so yawmi_v1 shape never changes; id = title|due so it
+     survives the daily calendar sync. Value = due ISO, for pruning. */
+  var SUB_KEY = 'yawmi_submitted';
+  var submitted = (function () {
+    var m = null;
+    try { m = JSON.parse(localStorage.getItem(SUB_KEY)); } catch (e) {}
+    if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
+    var cutoff = Date.now() - 30 * 86400000, dirty = false;
+    Object.keys(m).forEach(function (id) {
+      var t = new Date(m[id]).getTime();
+      if (isNaN(t) || t < cutoff) { delete m[id]; dirty = true; }
+    });
+    if (dirty) { try { localStorage.setItem(SUB_KEY, JSON.stringify(m)); } catch (e) {} }
+    return m;
+  })();
+  function saveSubmitted() {
+    try { localStorage.setItem(SUB_KEY, JSON.stringify(submitted)); } catch (e) {}
+  }
+  function deadlineId(d) { return d.title + '|' + d.due; }
+  function isSubmitted(d) { return !!submitted[deadlineId(d)]; }
+  function markSubmitted(d) { submitted[deadlineId(d)] = d.due; saveSubmitted(); }
+  function unmarkSubmitted(id) { delete submitted[id]; saveSubmitted(); }
+  /* Active deadlines only — every render site uses this, so a submitted
+     item vanishes from the list, nearest card and timeline at once. */
+  function deadlines() {
+    return syncedDeadlines.filter(function (d) { return !isSubmitted(d); });
+  }
+  /* Submitted ones still present in the synced data (for restore UI). */
+  function submittedDeadlines() {
+    return syncedDeadlines.filter(isSubmitted)
+      .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+  }
   function loadDeadlines(render) {
     fetch(document.body.dataset.root + 'data/deadlines.json')
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -123,5 +155,6 @@ var Yawmi = (function () {
   }, { passive: true });
   return { state: state, save: save, uid: uid, esc: esc, DAYS: DAYS,
     todayStr: todayStr, lecturesOn: lecturesOn, lectureCard: lectureCard,
-    taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced, deadlines: deadlines, loadDeadlines: loadDeadlines };
+    taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced, deadlines: deadlines, loadDeadlines: loadDeadlines,
+    deadlineId: deadlineId, markSubmitted: markSubmitted, unmarkSubmitted: unmarkSubmitted, submittedDeadlines: submittedDeadlines };
 })();
