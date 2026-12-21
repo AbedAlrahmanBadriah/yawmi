@@ -31,20 +31,56 @@ var Yawmi = (function () {
   function todayStr(d) { d = d || new Date();
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   var syncedLectures = [];
+  var syncedDeadlines = [];
   function lecturesOn(day) {
     return syncedLectures.concat(state.lectures)
       .filter(function (l) { return l.day === day; })
       .sort(function (a, b) { return a.start.localeCompare(b.start); });
   }
-  /* Lectures synced from Google Calendar by Muse into data/lectures.json */
-  function loadSynced(render) {
-    if (LOCKED) return;
-    fetch(document.body.dataset.root + 'data/lectures.json')
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (d && d.lectures) { syncedLectures = d.lectures; render(); }
-      }).catch(function () {});
+  /* Calendar data synced by Muse from Google Calendar into Supabase.
+     The old JSON files remain only as a one-time fallback until the
+     first Supabase calendar row is written. */
+  var calendarPromise = null;
+  function applyCalendarData(d) {
+    if (!d || !Array.isArray(d.lectures) || !Array.isArray(d.deadlines)) return false;
+    syncedLectures = d.lectures;
+    syncedDeadlines = d.deadlines;
+    try { localStorage.setItem('yawmi_calendar_cache', JSON.stringify(d)); } catch (e) {}
+    return true;
   }
+  function loadCalendar(render) {
+    if (LOCKED) return;
+    try {
+      var cached = JSON.parse(localStorage.getItem('yawmi_calendar_cache'));
+      if (cached && applyCalendarData(cached)) render();
+    } catch (e) {}
+    if (!calendarPromise) {
+      calendarPromise = Promise.resolve()
+        .then(function () {
+          return window.YawmiSync && YawmiSync.fetchCalendar
+            ? YawmiSync.fetchCalendar()
+            : null;
+        })
+        .then(function (row) {
+          if (row && row.source === 'Google Calendar' && applyCalendarData(row)) return true;
+          return Promise.all([
+            fetch(document.body.dataset.root + 'data/lectures.json')
+              .then(function (r) { return r.ok ? r.json() : null; }),
+            fetch(document.body.dataset.root + 'data/deadlines.json')
+              .then(function (r) { return r.ok ? r.json() : null; })
+          ]).then(function (parts) {
+            return applyCalendarData({
+              lectures: parts[0] && parts[0].lectures || [],
+              deadlines: parts[1] && parts[1].deadlines || [],
+              source: 'JSON fallback'
+            });
+          });
+        })
+        .catch(function () { return false; });
+    }
+    calendarPromise.then(function (changed) { if (changed) render(); });
+  }
+  function loadSynced(render) { loadCalendar(render); }
   function lectureCard(l, now, deletable) {
     var hm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
     var isNow = l.day === now.getDay() && hm >= l.start && hm < l.end;
@@ -88,7 +124,6 @@ var Yawmi = (function () {
       else render();
     });
   }
-  var syncedDeadlines = [];
   /* Submitted overlay: phone-local marks over calendar deadlines.
      Separate key so yawmi_v1 shape never changes; id = title|due so it
      survives the daily calendar sync. Value = due ISO, for pruning. */
@@ -145,14 +180,7 @@ var Yawmi = (function () {
     return syncedDeadlines.filter(isSubmitted)
       .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
   }
-  function loadDeadlines(render) {
-    if (LOCKED) return;
-    fetch(document.body.dataset.root + 'data/deadlines.json')
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (d && d.deadlines) { syncedDeadlines = d.deadlines; render(); }
-      }).catch(function () {});
-  }
+  function loadDeadlines(render) { loadCalendar(render); }
   function registerSW() {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

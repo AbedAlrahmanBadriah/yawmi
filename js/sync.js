@@ -190,6 +190,21 @@ var YawmiSync = (function () {
       setStatus(navigator.onLine === false ? 'offline' : 'error');
     });
   }
+  function fetchCalendar() {
+    if (!session) return Promise.resolve(null);
+    return ensureFresh().then(function (fresh) {
+      if (!fresh || !session) return null;
+      return api('/rest/v1/yawmi_calendar?select=lectures,deadlines,source,updated_at&id=eq.1')
+        .then(function (r) {
+          if (r.status === 401) {
+            return refreshSession().then(function (ok) {
+              return ok ? fetchCalendar() : null;
+            });
+          }
+          return r.ok && Array.isArray(r.data) && r.data.length ? r.data[0] : null;
+        });
+    }).catch(function () { return null; });
+  }
   function markDirty() {
     meta.localAt = Date.now();
     meta.dirty = true;
@@ -247,6 +262,7 @@ var YawmiSync = (function () {
     var token = session && session.access_token;
     session = null;
     writeJSON(SESSION_KEY, null);
+    try { localStorage.removeItem('yawmi_calendar_cache'); } catch (e) {}
     setStatus('signed-out');
     if (token) {
       api('/auth/v1/logout', { method: 'POST', keepalive: true,
@@ -363,5 +379,5 @@ var YawmiSync = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 
-  return { markDirty: markDirty, syncNow: syncNow };
+  return { markDirty: markDirty, syncNow: syncNow, fetchCalendar: fetchCalendar };
 })();
