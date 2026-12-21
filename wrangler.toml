@@ -1,0 +1,7 @@
+# Cloudflare Workers static assets: serve this repo as-is (no build step).
+# The same files are served by GitHub Pages; this file is ignored there.
+name = "yawmi"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "."

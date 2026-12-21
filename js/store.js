@@ -14,7 +14,10 @@ var Yawmi = (function () {
     return d;
   }
   var state = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (window.YawmiSync) YawmiSync.markDirty();
+  }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
     return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
@@ -96,6 +99,28 @@ var Yawmi = (function () {
   })();
   function saveSubmitted() {
     try { localStorage.setItem(SUB_KEY, JSON.stringify(submitted)); } catch (e) {}
+    if (window.YawmiSync) YawmiSync.markDirty();
+  }
+  function submittedMap() { return submitted; }
+  /* Replace local data with the synced blob (js/sync.js pull).
+     Writes localStorage directly so it does not mark itself dirty.
+     State object identity is kept: pages hold Yawmi.state references. */
+  function applyRemote(blob) {
+    var s = (blob && blob.state) || {};
+    ['lectures','tasks','goals','notes','netDone'].forEach(function (k) {
+      state[k] = Array.isArray(s[k]) ? s[k] : [];
+    });
+    state.studyMinutes = (typeof s.studyMinutes === 'number' && !isNaN(s.studyMinutes)) ? s.studyMinutes : 0;
+    Object.keys(submitted).forEach(function (k) { delete submitted[k]; });
+    var sub = (blob && blob.submitted) || {};
+    if (sub && typeof sub === 'object' && !Array.isArray(sub)) {
+      Object.keys(sub).forEach(function (k) { submitted[k] = sub[k]; });
+    }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(SUB_KEY, JSON.stringify(submitted));
+      localStorage.setItem('yawmi_net_open', blob && blob.netOpen ? '1' : '0');
+    } catch (e) {}
   }
   function deadlineId(d) { return d.title + '|' + d.due; }
   function isSubmitted(d) { return !!submitted[deadlineId(d)]; }
@@ -156,5 +181,6 @@ var Yawmi = (function () {
   return { state: state, save: save, uid: uid, esc: esc, DAYS: DAYS,
     todayStr: todayStr, lecturesOn: lecturesOn, lectureCard: lectureCard,
     taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced, deadlines: deadlines, loadDeadlines: loadDeadlines,
-    deadlineId: deadlineId, markSubmitted: markSubmitted, unmarkSubmitted: unmarkSubmitted, submittedDeadlines: submittedDeadlines };
+    deadlineId: deadlineId, markSubmitted: markSubmitted, unmarkSubmitted: unmarkSubmitted, submittedDeadlines: submittedDeadlines,
+    submittedMap: submittedMap, applyRemote: applyRemote };
 })();

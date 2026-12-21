@@ -123,6 +123,7 @@ function applyNetOpen(animate) {
 document.getElementById('net-toggle').addEventListener('click', function () {
   netOpen = !netOpen;
   try { localStorage.setItem('yawmi_net_open', netOpen ? '1' : '0'); } catch (e) {}
+  if (window.YawmiSync) YawmiSync.markDirty();
   applyNetOpen(true);
 });
 applyNetOpen(false);

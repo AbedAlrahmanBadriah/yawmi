@@ -213,3 +213,14 @@ textarea{resize:vertical;line-height:1.7}
   -webkit-appearance: none; appearance: none;
   text-align: center;
 }
+
+/* Supabase sync: login card (signed out) + quiet status line (signed in) */
+.sync-card{margin-top:22px}
+.sync-title{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+.sync-text{color:var(--ink-3);font-size:.88rem;line-height:1.75;margin-bottom:16px}
+.sync-card label{margin-bottom:12px}
+.sync-error{color:var(--danger);font-size:.86rem;line-height:1.7;margin:2px 0 12px}
+.sync-line{display:flex;align-items:center;gap:10px;margin-top:30px;padding:4px 6px;color:var(--ink-3);font-size:.82rem}
+.sync-status{font-weight:700;color:var(--sage-deep)}
+.sync-email{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:end}
+.sync-out{flex:none;border:1.5px solid var(--line);background:transparent;color:var(--ink-2);border-radius:99px;padding:5px 12px;font-family:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
