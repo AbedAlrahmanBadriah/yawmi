@@ -509,3 +509,14 @@ textarea{resize:vertical;line-height:1.7}
   .page-today .sec-timeline{grid-column:span 2}
   .sec-timeline .timeline{grid-template-columns:1fr 1fr;max-height:none}
 }
+
+/* Privacy gate (2026-12-21): signed out, only the sign-in screen shows.
+   Head script adds .gate-locked before first paint; store.js loads no
+   personal data and fetches no calendar JSON while locked. */
+html.gate-locked body{max-width:none;padding:0}
+html.gate-locked body>*:not(.gate){display:none!important}
+.gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--paper)}
+.gate-card{width:100%;max-width:400px;margin-top:0;padding:30px 26px}
+.gate-logo{font-family:var(--font-hand);font-size:3rem;line-height:1.2;color:var(--sage-deep);text-align:center}
+.gate-title{text-align:center;margin-top:6px}
+.gate-card .sync-text{text-align:center}

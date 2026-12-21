@@ -1,9 +1,11 @@
 'use strict';
 /* Yawmi cross-device sync via Supabase (free tier).
    Whole-state blob in one RLS-protected row (public.yawmi_state),
-   last-write-wins by timestamp. localStorage stays the offline cache:
-   the app is fully usable signed-out or offline; signing in only adds
-   push/pull. Minimal fetch client — no supabase-js bundle.
+   last-write-wins by timestamp. localStorage stays the offline cache.
+   Privacy gate: signed out, only the sign-in screen shows — no personal
+   data renders on any page (head script locks before first paint,
+   store.js loads nothing). A cached session counts, so offline use on
+   a signed-in device keeps working. Signing in adds push/pull. Minimal fetch client — no supabase-js bundle.
    Auth: email + password (no redirect URLs, works in the standalone
    PWA on any host). Publishable key is safe to embed; RLS does the
    real protection (owner-only policies, see setup SQL). */
@@ -218,7 +220,8 @@ var YawmiSync = (function () {
       method: 'POST', body: { email: email, password: password }
     }).then(function (r) {
       if (r.ok && r.data && r.data.access_token) {
-        setSession(r.data); renderCard(); syncNow();
+        setSession(r.data);
+        location.reload(); /* unlock + render; mount() syncs/pulls */
         return null;
       }
       return authErrorText(r);
@@ -229,7 +232,8 @@ var YawmiSync = (function () {
       method: 'POST', body: { email: email, password: password }
     }).then(function (r) {
       if (r.ok && r.data && r.data.access_token) {
-        setSession(r.data); renderCard(); syncNow();
+        setSession(r.data);
+        location.reload(); /* unlock + render; mount() syncs/pulls */
         return null;
       }
       if (r.ok && r.data && r.data.id) {
@@ -240,20 +244,35 @@ var YawmiSync = (function () {
     }).catch(function () { return 'ما في اتصال — تأكد من النت وجرّب تاني.'; });
   }
   function signOut() {
-    var done = function () {
-      session = null;
-      writeJSON(SESSION_KEY, null);
-      setStatus('signed-out');
-      renderCard();
-    };
-    if (session) api('/auth/v1/logout', { method: 'POST' }).then(done, done);
-    else done();
+    var token = session && session.access_token;
+    session = null;
+    writeJSON(SESSION_KEY, null);
+    setStatus('signed-out');
+    if (token) {
+      api('/auth/v1/logout', { method: 'POST', keepalive: true,
+        headers: { 'Authorization': 'Bearer ' + token } }).catch(function () {});
+    }
+    lockAndReload(); /* hide everything now, purge rendered data */
+  }
+  /* Session lost while the app was open (sign-out, revoked refresh):
+     lock the UI immediately and reload so no personal data stays in
+     the DOM. After reload the head script locks before paint, so this
+     cannot loop. */
+  function lockAndReload() {
+    if (document.documentElement.classList.contains('gate-locked')) { renderCard(); return; }
+    document.documentElement.classList.add('gate-locked');
+    renderCard();
+    location.reload();
   }
 
   /* ---------- UI ---------- */
   function esc(s) { return Yawmi.esc(s); }
   function renderCard() {
     if (!cardEl) return;
+    if (!session && !document.documentElement.classList.contains('gate-locked')) {
+      lockAndReload();
+      return;
+    }
     placeCard();
     if (session) {
       cardEl.className = 'sync-line';
@@ -266,10 +285,12 @@ var YawmiSync = (function () {
       document.getElementById('sync-out').addEventListener('click', signOut);
     } else {
       statusEl = null;
-      cardEl.className = 'card sync-card';
+      cardEl.className = 'gate';
       cardEl.innerHTML =
-        '<div class="sync-title">المزامنة بين أجهزتك</div>' +
-        '<p class="sync-text">سجّل دخول مرة وحدة بكل جهاز، ومهامك وخططك ونوتاتك بيضلوا موجودين وين ما فتحت يومي. بدون تسجيل بيضل التطبيق شغّال عادي على هادا الجهاز.</p>' +
+        '<div class="card sync-card gate-card">' +
+        '<div class="gate-logo">يومي</div>' +
+        '<div class="sync-title gate-title">أهلاً فيك</div>' +
+        '<p class="sync-text">سجّل دخول عشان تشوف يومك — محاضراتك ومهامك وخططك ونوتاتك. بتضل مسجّل على هادا الجهاز، وكل شي بيتزامن بين أجهزتك.</p>' +
         '<form id="sync-form">' +
         '<label>الإيميل<input id="sync-email" type="email" dir="ltr" autocomplete="email" required></label>' +
         '<label>كلمة السر<input id="sync-password" type="password" dir="ltr" autocomplete="current-password" required minlength="6"></label>' +
@@ -277,7 +298,7 @@ var YawmiSync = (function () {
         '<div class="row">' +
         '<button type="submit" class="btn-primary btn-small" id="sync-in">تسجيل الدخول</button>' +
         '<button type="button" class="btn-ghost btn-small" id="sync-up">إنشاء حساب</button>' +
-        '</div></form>';
+        '</div></form></div>';
       var form = document.getElementById('sync-form');
       var err = document.getElementById('sync-error');
       function attempt(fn) {
@@ -299,12 +320,12 @@ var YawmiSync = (function () {
   }
   /* Placement: signed-in status lives in the sidebar footer on wide
      screens (>=768px, per the approved desktop design) and at the end
-     of main on phone. The signed-out login form always stays in main,
-     right after the page header. Crossing the breakpoint moves the
-     node; behavior/data are unchanged. */
+     of main on phone. Signed out, the card is the full-screen privacy
+     gate on body. Crossing the breakpoint moves the node. */
   var wideMq = window.matchMedia ? window.matchMedia('(min-width: 768px)') : null;
   function placeCard() {
     if (!cardEl) return;
+    if (!session) { document.body.appendChild(cardEl); return; }
     var main = document.querySelector('main');
     var side = document.querySelector('.side-sync');
     if (session && side && wideMq && wideMq.matches) {
@@ -312,13 +333,10 @@ var YawmiSync = (function () {
       return;
     }
     if (!main) return;
-    if (session) main.appendChild(cardEl);
-    else if (main.children.length > 1) main.insertBefore(cardEl, main.children[1]);
-    else main.appendChild(cardEl);
+    main.appendChild(cardEl);
   }
   function mount() {
-    var main = document.querySelector('main');
-    if (!main) return;
+    if (!document.querySelector('main')) return;
     cardEl = document.createElement('section');
     placeCard();
     renderCard();

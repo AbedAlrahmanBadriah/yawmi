@@ -46,7 +46,13 @@ h1 { font-size: 2.6rem; font-weight: 700; letter-spacing: -.02em; line-height: 1
 a.open { display: block; text-align: center; margin-top: 26px; padding: 16px; border-radius: 16px;
   background: #F7F5F0; color: #16130F; font-weight: 700; text-decoration: none; animation: rise .55s .4s both; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+html.gate-locked body>*:not(.gate-msg){display:none!important}
+.gate-msg{display:none;text-align:center;margin-top:18vh}
+html.gate-locked .gate-msg{display:block}
+.gate-msg h1{font-size:2.2rem}
+.gate-msg p{color:#B8B0A2;margin-top:10px;line-height:1.7}
 </style>
+<script>try{var _ys=JSON.parse(localStorage.getItem('yawmi_session'));if(!_ys||!_ys.access_token||!_ys.user)document.documentElement.classList.add('gate-locked');}catch(e){document.documentElement.classList.add('gate-locked');}</script>
 </head>
 <body>
 <div class="kicker"><span class="dot"></span><span id="kicker">المحاضرة الجاية</span></div>
@@ -60,6 +66,7 @@ a.open { display: block; text-align: center; margin-top: 26px; padding: 16px; bo
   <div class="c" id="d-count"></div>
 </div>
 <a class="open" href="index.html">افتح يومي</a>
+<div class="gate-msg"><h1>يومي مقفل</h1><p>سجّل دخول عشان تشوف محاضرتك الجاية وتسليماتك.</p><a class="open" href="index.html">تسجيل الدخول</a></div>
 <script>
 'use strict';
 var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -112,7 +119,7 @@ function render(lectures, deadlines){
     document.getElementById('d-count').textContent = leftText(ds[0].due - now);
   }
 }
-Promise.all([
+if (!document.documentElement.classList.contains('gate-locked')) Promise.all([
   fetch('data/lectures.json').then(function(r){ return r.json(); }).catch(function(){ return { lectures: [] }; }),
   fetch('data/deadlines.json').then(function(r){ return r.json(); }).catch(function(){ return { deadlines: [] }; })
 ]).then(function(res){

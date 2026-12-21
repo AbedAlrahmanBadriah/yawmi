@@ -13,8 +13,15 @@ var Yawmi = (function () {
     if (typeof d.studyMinutes !== 'number' || isNaN(d.studyMinutes)) d.studyMinutes = 0;
     return d;
   }
-  var state = load();
+  /* Privacy gate: signed out, personal data is not even loaded into
+     memory, calendar JSON is not fetched, and save() is a no-op so the
+     empty locked state can never overwrite real local data. */
+  var LOCKED = document.documentElement.classList.contains('gate-locked');
+  var state = LOCKED
+    ? { lectures: [], tasks: [], goals: [], notes: [], netDone: [], studyMinutes: 0 }
+    : load();
   function save() {
+    if (LOCKED) return;
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     if (window.YawmiSync) YawmiSync.markDirty();
   }
@@ -31,6 +38,7 @@ var Yawmi = (function () {
   }
   /* Lectures synced from Google Calendar by Muse into data/lectures.json */
   function loadSynced(render) {
+    if (LOCKED) return;
     fetch(document.body.dataset.root + 'data/lectures.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
@@ -98,6 +106,7 @@ var Yawmi = (function () {
     return m;
   })();
   function saveSubmitted() {
+    if (LOCKED) return;
     try { localStorage.setItem(SUB_KEY, JSON.stringify(submitted)); } catch (e) {}
     if (window.YawmiSync) YawmiSync.markDirty();
   }
@@ -137,6 +146,7 @@ var Yawmi = (function () {
       .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
   }
   function loadDeadlines(render) {
+    if (LOCKED) return;
     fetch(document.body.dataset.root + 'data/deadlines.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
@@ -205,7 +215,7 @@ var Yawmi = (function () {
       'Mega Lab تبع Jeremy: شبكة كاملة من الصفر',
       'وثّق المشروع على GitHub والبورتفوليو'] }
   ];
-  return { state: state, save: save, uid: uid, esc: esc, DAYS: DAYS, NET_PLAN: NET_PLAN,
+  return { state: state, locked: LOCKED, save: save, uid: uid, esc: esc, DAYS: DAYS, NET_PLAN: NET_PLAN,
     todayStr: todayStr, lecturesOn: lecturesOn, lectureCard: lectureCard,
     taskCard: taskCard, bindActions: bindActions, registerSW: registerSW, loadSynced: loadSynced, deadlines: deadlines, loadDeadlines: loadDeadlines,
     deadlineId: deadlineId, markSubmitted: markSubmitted, unmarkSubmitted: unmarkSubmitted, submittedDeadlines: submittedDeadlines,
