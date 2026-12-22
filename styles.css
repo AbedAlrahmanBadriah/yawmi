@@ -86,6 +86,8 @@ button{font-family:inherit;cursor:pointer}
 .task.is-done .check,.task.done .check{background:var(--sage-deep);border-color:var(--sage-deep)}
 .task .task-main{flex:1;min-width:0}
 .task .title{font-weight:600;font-size:.98rem;line-height:1.6;overflow-wrap:anywhere}
+.task .title a{color:var(--sage-deep);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(92,102,80,.45)}
+.task.is-done .title a,.task.done .title a{color:inherit}
 .task .task-meta{color:var(--ink-3);font-size:.8rem;margin-top:1px}
 .task.is-done,.task.done{opacity:.55}
 .task.is-done .title,.task.done .title{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}

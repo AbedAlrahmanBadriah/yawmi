@@ -241,7 +241,10 @@ var Yawmi = (function () {
     { phase: 'الأسابيع 11–12 · أتمتة ومشروع ختامي', items: [
       'Cisco DevNet Sandbox: لابات أتمتة',
       'Mega Lab تبع Jeremy: شبكة كاملة من الصفر',
-      'وثّق المشروع على GitHub والبورتفوليو'] }
+      'وثّق المشروع على GitHub والبورتفوليو'] },
+    { phase: 'بالتوازي · تدريب Help Desk', items: [
+      { t: 'ServiceDesk Simulator: حساب مجاني + أول 3 تيكيتات', href: 'https://servicedesk-simulator.com/' },
+      { t: 'ServiceDesk Simulator: 5 تيكيتات باليوم لحد 100 تيكيت وشهادة Help Desk Technician', href: 'https://servicedesk-simulator.com/' } ] }
   ];
   return { state: state, locked: LOCKED, save: save, uid: uid, esc: esc, DAYS: DAYS, NET_PLAN: NET_PLAN,
     todayStr: todayStr, lecturesOn: lecturesOn, lectureCard: lectureCard,

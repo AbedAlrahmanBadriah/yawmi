@@ -59,9 +59,13 @@ function renderNet() {
     ph.items.forEach(function (item, ii) {
       var id = pi + '-' + ii; total++;
       var isDone = done.indexOf(id) !== -1; if (isDone) finished++;
+      var text = typeof item === 'string' ? item : item.t;
+      var title = item.href
+        ? '<a href="' + Yawmi.esc(item.href) + '" target="_blank" rel="noopener">' + Yawmi.esc(text) + ' ↗</a>'
+        : Yawmi.esc(text);
       html += '<div class="task' + (isDone ? ' is-done' : '') + '">' +
         '<button class="check" data-net="' + id + '" aria-label="إنجاز">' + (isDone ? '✓' : '') + '</button>' +
-        '<div class="task-main"><div class="title" dir="auto">' + Yawmi.esc(item) + '</div></div></div>';
+        '<div class="task-main"><div class="title" dir="auto">' + title + '</div></div></div>';
     });
   });
   document.getElementById('net-plan').innerHTML = html;
