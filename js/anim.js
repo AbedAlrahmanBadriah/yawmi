@@ -6,7 +6,8 @@ var YawmiAnim = (function () {
   var M = window.Motion || null;
   var reduced = !!(window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var ok = !!(M && M.animate && !reduced);
+  var locked = document.documentElement.classList.contains('gate-locked');
+  var ok = !!(M && M.animate && !reduced && !locked);
 
   /* ---- Progress bars: spring width from the last shown value.
      Re-renders replace the bar node, so the current value is tracked
@@ -190,7 +191,7 @@ var YawmiAnim = (function () {
     setTimeout(settle, 1200); /* safety: never leave a fixed height behind */
   }
 
-  if (M) initPill();
+  if (M && !locked) initPill();
   if (ok) { entrance(); initPress(); }
 
   return { progress: progress, toggleFx: toggleFx, collapse: collapse, enabled: ok };

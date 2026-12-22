@@ -1,8 +1,8 @@
-var CACHE = 'yawmi-v34';
+var CACHE = 'yawmi-v35';
 var ASSETS = ['./', 'index.html', 'pages/schedule.html', 'pages/tasks.html',
-  'pages/study.html', 'pages/notes.html', 'styles.css?v=30',
-  'js/motion.js?v=1', 'js/anim.js?v=4',
-  'js/store.js?v=21', 'js/sync.js?v=4', 'js/today.js?v=18', 'js/schedule.js?v=15', 'js/tasks.js?v=14', 'js/study.js?v=19', 'js/notes.js?v=14',
+  'pages/study.html', 'pages/notes.html', 'styles.css?v=31',
+  'js/motion.js?v=1', 'js/anim.js?v=5',
+  'js/store.js?v=22', 'js/sync.js?v=5', 'js/today.js?v=18', 'js/schedule.js?v=15', 'js/tasks.js?v=14', 'js/study.js?v=19', 'js/notes.js?v=14',
   'data/lectures.json', 'data/deadlines.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })

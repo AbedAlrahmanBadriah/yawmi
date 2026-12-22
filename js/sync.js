@@ -33,7 +33,7 @@ var YawmiSync = (function () {
   function saveMeta() { writeJSON(META_KEY, meta); }
 
   var status = session ? 'idle' : 'signed-out'; /* idle|syncing|synced|offline|setup|error|signed-out */
-  var statusEl = null, cardEl = null;
+  var statusEl = null, cardEl = null, cardMode = null;
   var pushTimer = null, syncing = false, lastSyncAt = 0;
 
   /* ---------- blob helpers ---------- */
@@ -159,7 +159,7 @@ var YawmiSync = (function () {
        and after reload localAt == server time so it cannot loop. */
     if (changed) location.reload();
   }
-  function syncNow() {
+  function syncNow(retried) {
     if (!session || syncing) return Promise.resolve();
     syncing = true;
     setStatus('syncing');
@@ -167,10 +167,10 @@ var YawmiSync = (function () {
       if (!fresh || !session) { syncing = false; renderCard(); return; }
       return api('/rest/v1/yawmi_state?select=data,updated_at&user_id=eq.' + session.user.id)
         .then(function (r) {
-          if (r.status === 401) {
+          if (r.status === 401 && !retried) {
             return refreshSession().then(function (ok) {
               syncing = false;
-              if (ok) return syncNow();
+              if (ok) return syncNow(true);
               renderCard();
             });
           }
@@ -190,15 +190,15 @@ var YawmiSync = (function () {
       setStatus(navigator.onLine === false ? 'offline' : 'error');
     });
   }
-  function fetchCalendar() {
+  function fetchCalendar(retried) {
     if (!session) return Promise.resolve(null);
     return ensureFresh().then(function (fresh) {
       if (!fresh || !session) return null;
       return api('/rest/v1/yawmi_calendar?select=lectures,deadlines,source,updated_at&id=eq.1')
         .then(function (r) {
-          if (r.status === 401) {
+          if (r.status === 401 && !retried) {
             return refreshSession().then(function (ok) {
-              return ok ? fetchCalendar() : null;
+              return ok ? fetchCalendar(true) : null;
             });
           }
           return r.ok && Array.isArray(r.data) && r.data.length ? r.data[0] : null;
@@ -278,6 +278,13 @@ var YawmiSync = (function () {
     if (document.documentElement.classList.contains('gate-locked')) { renderCard(); return; }
     document.documentElement.classList.add('gate-locked');
     renderCard();
+    /* Guard: if storage writes are failing, the dead session would
+       survive the reload and lock again forever — page looks frozen
+       and taps never land. Reload at most once per 15s. */
+    var last = 0;
+    try { last = +sessionStorage.getItem('yawmi_gate_reload') || 0; } catch (e) {}
+    if (Date.now() - last < 15000) return;
+    try { sessionStorage.setItem('yawmi_gate_reload', String(Date.now())); } catch (e) {}
     location.reload();
   }
 
@@ -290,6 +297,9 @@ var YawmiSync = (function () {
       return;
     }
     placeCard();
+    var mode = session ? 'in' : 'gate';
+    if (mode === cardMode && cardEl.firstChild) return; /* keep typed input + focus */
+    cardMode = mode;
     if (session) {
       cardEl.className = 'sync-line';
       cardEl.innerHTML =

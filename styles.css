@@ -23,6 +23,10 @@ button{font-family:inherit;cursor:pointer}
 
 /* Entrance, press, progress and tab-pill motion are Motion springs (js/anim.js) */
 @view-transition{navigation:auto}
+/* iOS Safari can leave the view-transition snapshot layer capturing
+   taps after navigation/resume — the page looks fine but nothing is
+   tappable. The overlay must never take pointer events. */
+::view-transition,::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){pointer-events:none!important}
 ::view-transition-old(root){animation:vt-out .2s ease both}
 ::view-transition-new(root){animation:vt-in .34s cubic-bezier(.22,1,.36,1) both}
 @keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
@@ -517,7 +521,8 @@ textarea{resize:vertical;line-height:1.7}
    personal data and fetches no calendar JSON while locked. */
 html.gate-locked body{max-width:none;padding:0}
 html.gate-locked body>*:not(.gate){display:none!important}
-.gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--paper)}
+.gate{position:relative;z-index:100;pointer-events:auto;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--paper)}
+.gate input,.gate button{touch-action:manipulation}
 .gate-card{width:100%;max-width:400px;margin-top:0;padding:30px 26px}
 .gate-logo{font-family:var(--font-hand);font-size:3rem;line-height:1.2;color:var(--sage-deep);text-align:center}
 .gate-title{text-align:center;margin-top:6px}

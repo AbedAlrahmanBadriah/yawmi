@@ -197,7 +197,7 @@ var Yawmi = (function () {
   var PAGES = ['index.html', 'pages/schedule.html', 'pages/tasks.html', 'pages/study.html', 'pages/notes.html'];
   var touchX = null, touchY = null;
   document.addEventListener('touchstart', function (e) {
-    if (e.target.closest('input, textarea, select, .hscroll')) { touchX = null; return; }
+    if (LOCKED || e.target.closest('input, textarea, select, .hscroll, .gate')) { touchX = null; return; }
     touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
