@@ -1,5 +1,5 @@
 {
- "background_color": "#FAF7F0",
+ "background_color": "#FFF9ED",
  "description": "دوامي ومهامي وخطط دراستي ونوتاتي — تطبيق شخصي",
  "dir": "rtl",
  "display": "standalone",
@@ -20,5 +20,5 @@
  "scope": ".",
  "short_name": "يومي",
  "start_url": ".",
- "theme_color": "#FAF7F0"
+ "theme_color": "#FFF9ED"
 }
