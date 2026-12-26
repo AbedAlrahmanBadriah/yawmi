@@ -23,6 +23,27 @@ function atTime(now, hm) {
   var p = hm.split(':');
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), +p[0], +p[1]);
 }
+/* Week strip under the date line: Sun-Sat (week starts Sunday),
+   Arabic day names + Arabic-Indic day numbers, today filled ink. */
+function renderWeek(now) {
+  var el = document.getElementById('today-week');
+  if (!el) return;
+  var names = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+  var digits = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return digits[+d]; });
+  }
+  var sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  var html = '';
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i);
+    var isToday = i === now.getDay();
+    html += '<div class="tw-cell' + (isToday ? ' is-today' : '') + '"' +
+      (isToday ? ' aria-current="date"' : '') + '>' + names[i] +
+      '<span class="tw-num">' + arNum(d.getDate()) + '</span></div>';
+  }
+  el.innerHTML = html;
+}
 function render() {
   var now = new Date(), S = Yawmi.state;
   var hour = now.getHours();
@@ -30,6 +51,7 @@ function render() {
     hour < 12 ? 'صباح الخير،' : hour < 18 ? 'نهارك سعيد،' : 'مساء الخير،';
   document.getElementById('today-date').textContent =
     Yawmi.DAYS[now.getDay()] + ' · ' + Yawmi.todayStr(now);
+  renderWeek(now);
   var list = Yawmi.lecturesOn(now.getDay());
   var hm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
   var next = list.filter(function (l) { return l.end > hm; })[0];
