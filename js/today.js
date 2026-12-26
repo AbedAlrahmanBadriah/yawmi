@@ -29,10 +29,6 @@ function renderWeek(now) {
   var el = document.getElementById('today-week');
   if (!el) return;
   var names = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
-  var digits = '٠١٢٣٤٥٦٧٨٩';
-  function arNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return digits[+d]; });
-  }
   var sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
   var html = '';
   for (var i = 0; i < 7; i++) {
@@ -40,7 +36,7 @@ function renderWeek(now) {
     var isToday = i === now.getDay();
     html += '<div class="tw-cell' + (isToday ? ' is-today' : '') + '"' +
       (isToday ? ' aria-current="date"' : '') + '>' + names[i] +
-      '<span class="tw-num">' + arNum(d.getDate()) + '</span></div>';
+      '<span class="tw-num">' + d.getDate() + '</span></div>';
   }
   el.innerHTML = html;
 }
